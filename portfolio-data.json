@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "projects": [
+    {
+      "id": "neron-n2",
+      "category": "neron",
+      "badge": "active",
+      "title": { "en": "N2 MoE Studio", "de": "N2 MoE Studio" },
+      "tag": {
+        "en": "Local MoE Inference Runtime & Coding Factory",
+        "de": "Lokale MoE-Inferenz-Runtime & Coding-Fabrik"
+      },
+      "desc": {
+        "en": "A local mixture-of-experts inference runtime and autonomous coding factory. Specialized agents write, test and ship software entirely on local hardware.",
+        "de": "Eine lokale Mixture-of-Experts-Inferenz-Runtime und autonome Coding-Fabrik. Spezialisierte Agenten schreiben, testen und liefern Software vollständig lokal."
+      },
+      "bullets": [
+        { "en": "3-tier VRAM / RAM / NVMe .xmap streaming", "de": "3-stufiges VRAM / RAM / NVMe .xmap-Streaming" },
+        { "en": "Deterministic context compression", "de": "Deterministische Kontextkompression" },
+        { "en": "MCP autonomous tool loops", "de": "MCP-autonome Tool-Loops" }
+      ],
+      "tags": ["Rust 2024", "CUDA", "AVX2", "Java 25 FFM", "JavaFX 25"],
+      "specs": [
+        { "k": "Runtime", "en": "Rust 2024 core + Java 25 (FFM / JavaFX 25)", "de": "Rust 2024 Kern + Java 25 (FFM / JavaFX 25)" },
+        { "k": "Paging", "en": "3-Tier MoE Paging — VRAM 8.5 GB Cap / RAM 16 GB Cap / NVMe 64 KB .xmap blocks", "de": "3-Tier MoE Paging — VRAM 8,5 GB Cap / RAM 16 GB Cap / NVMe 64 KB .xmap-Blöcke" },
+        { "k": "Engram", "en": "Zero-RAM SSD Engram lookup", "de": "Zero-RAM SSD-Engram-Lookup" },
+        { "k": "Vault", "en": "3-Stage Memory Vault — SimHash64 → TF-IDF → LexRank", "de": "3-Stage Memory Vault — SimHash64 → TF-IDF → LexRank" },
+        { "k": "Tools", "en": "MCP autonomous tool loop", "de": "MCP-autonomer Tool-Loop" },
+        { "k": "IO", "en": "Zero-VRAM Windows OCR · <15 ms voice barge-in", "de": "Zero-VRAM Windows OCR · <15 ms Voice Barge-in" }
+      ],
+      "media": [
+        { "src": "assets/n2-studio.png", "en": "N2 MoE Studio — 3-tier .xmap paging", "de": "N2 MoE Studio — 3-stufiges .xmap-Paging" }
+      ],
+      "links": []
+    },
+    {
+      "id": "neron-n1",
+      "category": "neron",
+      "badge": "research",
+      "title": { "en": "NERON 1 (N1)", "de": "NERON 1 (N1)" },
+      "tag": {
+        "en": "Experimental no_std Causal Pointer Graph",
+        "de": "Experimenteller no_std Causal Pointer Graph"
+      },
+      "desc": {
+        "en": "Memory-mapped causal pointer graph learning via utility weights, Hebbian co-activation and sleep replay. Zero matrix multiplications.",
+        "de": "Memory-mapped Causal Pointer Graph Lernen über Utility-Gewichte, Hebbian Co-Activation und Sleep Replay. Null Matrixmultiplikationen."
+      },
+      "bullets": [
+        { "en": "no_std Rust core", "de": "no_std Rust-Kern" },
+        { "en": "Utility-weight graph routing", "de": "Utility-Weight Graph-Routing" },
+        { "en": "Hebbian co-activation + sleep replay", "de": "Hebbian Co-Activation + Sleep Replay" }
+      ],
+      "tags": ["no_std", "Rust", "Memory-Mapped"],
+      "specs": [
+        { "k": "Core", "en": "no_std Rust · 32-byte cache-aligned causal pointer graph", "de": "no_std Rust · 32-Byte cache-aligned Causal Pointer Graph" },
+        { "k": "Math", "en": "Zero matrix multiplications", "de": "Null Matrixmultiplikationen" },
+        { "k": "Learning", "en": "Utility weights · Hebbian co-activation", "de": "Utility-Gewichte · Hebbian Co-Activation" },
+        { "k": "Axioms", "en": "6 hard-coded axioms", "de": "6 fest codierte Axiome" },
+        { "k": "Sleep", "en": "4-phase Deep Sleep consolidation", "de": "4-Phasen Deep-Sleep-Konsolidierung" },
+        { "k": "Isolation", "en": "Ring-3 air-gap isolation", "de": "Ring-3 Air-Gap-Isolation" }
+      ],
+      "media": [
+        { "src": "assets/n1-graph.png", "en": "NERON 1 — causal pointer graph", "de": "NERON 1 — Causal Pointer Graph" }
+      ],
+      "links": []
+    },
+    {
+      "id": "neron-n0",
+      "category": "neron",
+      "badge": "offline",
+      "title": { "en": "NERON 0 (N0 / ASI)", "de": "NERON 0 (N0 / ASI)" },
+      "tag": {
+        "en": "Long-Horizon Research Vision",
+        "de": "Langfristige Forschungsvision"
+      },
+      "desc": {
+        "en": "Axiom-constrained autonomous systems — a long-horizon research direction exploring scaled, autonomous architectures under formal constraints.",
+        "de": "Axiom-beschränkte autonome Systeme — eine langfristige Forschungsrichtung zur Skalierung autonomer Architekturen unter formalen Constraints."
+      },
+      "bullets": [],
+      "tags": ["Research", "ASI"],
+      "specs": [
+        { "k": "Scope", "en": "Long-horizon research vision", "de": "Langfristige Forschungsvision" },
+        { "k": "Constraints", "en": "Axiom-constrained autonomous systems", "de": "Axiom-beschränkte autonome Systeme" },
+        { "k": "Goal", "en": "Scaled autonomy under formal constraints", "de": "Skalierte Autonomie unter formalen Constraints" }
+      ],
+      "media": [
+        { "src": "assets/n0-vision.png", "en": "NERON 0 — long-horizon research vision", "de": "NERON 0 — langfristige Forschungsvision" }
+      ],
+      "links": []
+    },
+    {
+      "id": "majutiki",
+      "category": "majutiki",
+      "badge": "active",
+      "title": { "en": "MaJuTiKi", "de": "MaJuTiKi" },
+      "tag": {
+        "en": "Custom Zero-GC Engine",
+        "de": "Eigene Zero-GC-Engine"
+      },
+      "desc": {
+        "en": "Sandbox game running on a fully custom zero-GC engine. Infinite worlds, deterministic generation, stable frame times at scale.",
+        "de": "Sandbox-Spiel auf einer vollständig eigenen Zero-GC-Engine. Unendliche Welten, deterministische Generierung, stabile Frame-Zeiten."
+      },
+      "bullets": [
+        { "en": "22 domain APIs with constructor injection", "de": "22 Domain-APIs mit Constructor Injection" },
+        { "en": "Data-driven cube-sphere worlds", "de": "Datengetriebene Cube-Sphere-Welten" },
+        { "en": "Analytical stream-power erosion", "de": "Analytische Stream-Power-Erosion" },
+        { "en": "Smooth-snapped voxel terrain", "de": "Smooth-Snapped Voxel-Terrain" }
+      ],
+      "tags": ["C# 14", ".NET 10 LTS", "Vulkan 1.3", "SDL3", "GLSL"],
+      "specs": [
+        { "k": "Runtime", "en": "C# 14 / .NET 10 LTS · Zero-GC (NativeMemory, Span<T>)", "de": "C# 14 / .NET 10 LTS · Zero-GC (NativeMemory, Span<T>)" },
+        { "k": "Graphics", "en": "Vulkan 1.3 + SDL3", "de": "Vulkan 1.3 + SDL3" },
+        { "k": "APIs", "en": "22 domain APIs (constructor injection)", "de": "22 Domain-APIs (Constructor Injection)" },
+        { "k": "Voxels", "en": "0.5 m voxels · 32³ chunks", "de": "0,5 m Voxel · 32³ Chunks" },
+        { "k": "Meshing", "en": "MJT-Smooth dual-pass meshing", "de": "MJT-Smooth Dual-Pass-Meshing" },
+        { "k": "Worlds", "en": "Cube-Sphere planets · 64-bit / 128-bit coords", "de": "Cube-Sphere-Planeten · 64-Bit / 128-Bit Koordinaten" },
+        { "k": "Erosion", "en": "O(1) analytical stream-power erosion", "de": "O(1) analytische Stream-Power-Erosion" },
+        { "k": "Sim", "en": "20 Hz deterministic simulation", "de": "20 Hz deterministische Simulation" },
+        { "k": "Data", "en": "Data-driven JSON hot-reload · fallback ID 0", "de": "Datengetriebener JSON Hot-Reload · Fallback-ID 0" }
+      ],
+      "media": [
+        { "src": "assets/majutiki-world.png", "en": "MaJuTiKi — cube-sphere world", "de": "MaJuTiKi — Cube-Sphere-Welt" },
+        { "src": "assets/majutiki-voxels.png", "en": "MaJuTiKi — 0.5 m voxels / 32³ chunks", "de": "MaJuTiKi — 0,5 m Voxel / 32³ Chunks" }
+      ],
+      "links": []
+    },
+    {
+      "id": "solislite",
+      "category": "solis",
+      "badge": "beta",
+      "title": { "en": "SolisLite Shader Family", "de": "SolisLite Shader Family" },
+      "tag": {
+        "en": "Modular Real-Time Shaders",
+        "de": "Modulare Echtzeit-Shader"
+      },
+      "desc": {
+        "en": "Modular real-time shaders built around one shared lightweight lighting core with zero wasted VRAM. 3,000+ downloads across Modrinth and CurseForge.",
+        "de": "Modulare Echtzeit-Shader auf einem gemeinsamen leichten Lighting-Core ohne verschwendeten VRAM. 3.000+ Downloads auf Modrinth und CurseForge."
+      },
+      "bullets": [
+        { "en": "Shared lightweight lighting core", "de": "Gemeinsamer leichter Lighting-Core" },
+        { "en": "Scalable hardware tiers", "de": "Skalierbare Hardware-Tiers" },
+        { "en": "Native MaJuTiKi integration", "de": "Native MaJuTiKi-Integration" }
+      ],
+      "tags": ["GLSL", "Slang", "Vulkan"],
+      "specs": [
+        { "k": "Suite", "en": "Modular GLSL / Slang / Vulkan shader suite", "de": "Modulare GLSL / Slang / Vulkan-Shader-Suite" },
+        { "k": "Core", "en": "Shared lightweight lighting core", "de": "Gemeinsamer leichter Lighting-Core" },
+        { "k": "VRAM", "en": "Zero wasted VRAM", "de": "Null verschwendeter VRAM" },
+        { "k": "Reach", "en": "3,000+ downloads (Modrinth & CurseForge)", "de": "3.000+ Downloads (Modrinth & CurseForge)" },
+        { "k": "Tiers", "en": "Hardware-tier scaling — iGPU / Laptop to Desktop", "de": "Hardware-Tier-Skalierung — iGPU / Laptop bis Desktop" },
+        { "k": "Engine", "en": "Native MaJuTiKi engine integration", "de": "Native MaJuTiKi-Engine-Integration" }
+      ],
+      "media": [
+        { "src": "assets/solislite-preview.png", "en": "SolisLite — shared lighting core", "de": "SolisLite — gemeinsamer Lighting-Core" }
+      ],
+      "links": [
+        { "label": "MODRINTH →", "url": "https://modrinth.com/shader/solislite" },
+        { "label": "CURSEFORGE →", "url": "https://www.curseforge.com/minecraft/shaders/solislite" },
+        { "label": "LICENCE →", "labelDe": "LIZENZ →", "url": "https://ju3060ti.github.io/Solis-Shader-Licence/" }
+      ]
+    }
+  ]
+}
