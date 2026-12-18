@@ -1,340 +1,1298 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Portfolio Ju3060TI</title>
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" type="image/png" href="favicon-32x32.png" sizes="32x32">
-<meta name="description" content="Projects by Ju3060TI — systems programming, graphics, local AI inference.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<title>Ju3060TI // NERON Labs · MaJuTiKi · SolisLite</title>
+<meta name="description" content="Ju3060TI — NERON Labs (N2 MoE Studio, N1, N0), MaJuTiKi custom Zero-GC engine, SolisLite shaders.">
+<meta name="color-scheme" content="dark">
+<style>
+/* ============================================================
+   RESET
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+img{max-width:100%;display:block}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;text-align:left}
+
+/* ============================================================
+   TOKENS
+   ============================================================ */
+:root{
+  --bg:#07080d;
+  --bg-2:#0b0d16;
+  --surface:#0e111c;
+  --surface-2:#141828;
+  --border:#1a1f33;
+  --border-hi:#2a3150;
+  --text:#e6ecff;
+  --muted:#7c88a8;
+  --cyan:#00f0ff;
+  --magenta:#ff2a6d;
+  --yellow:#fcee0a;
+  --green:#2eff8a;
+  --red:#ff4d5e;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+
+/* ============================================================
+   BASE + CYBERPUNK BACKDROP (rainy alley + canvas rain)
+   ============================================================ */
+html,body{height:100%}
+body{
+  font-family:var(--mono);
+  font-size:14px;
+  line-height:1.65;
+  color:var(--text);
+  background:var(--bg);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+  position:relative;
+}
+
+/* rainy alley backdrop (pure CSS, zero external assets) */
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 30% at 20% 15%, rgba(255,42,109,.10), transparent 70%),
+    radial-gradient(ellipse 50% 25% at 80% 25%, rgba(0,240,255,.10), transparent 70%),
+    radial-gradient(ellipse 80% 40% at 50% 100%, rgba(252,238,10,.05), transparent 70%),
+    linear-gradient(180deg, #07080d 0%, #0a0c14 60%, #0c0a14 100%);
+}
+
+/* neon grid */
+body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background-image:
+    linear-gradient(rgba(0,240,255,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,240,255,.04) 1px, transparent 1px);
+  background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%, #000 30%, transparent 85%);
+  -webkit-mask-image:radial-gradient(ellipse at 50% 0%, #000 30%, transparent 85%);
+}
+
+/* canvas rain layer */
+#rain-canvas{
+  position:fixed;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  opacity:.55;
+}
+
+/* CRT scanline overlay */
+#scanlines{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  pointer-events:none;
+  background:repeating-linear-gradient(
+    to bottom,
+    rgba(255,255,255,.022) 0px,
+    rgba(255,255,255,.022) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  mix-blend-mode:overlay;
+}
+
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px;position:relative;z-index:2}
+
+a{color:var(--cyan);text-decoration:none;transition:color .15s}
+a:hover{color:var(--yellow)}
+
+h1,h2,h3,h4{font-weight:700;letter-spacing:-.01em;line-height:1.15}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+header{
+  position:sticky;
+  top:0;
+  z-index:100;
+  background:rgba(7,8,13,.86);
+  backdrop-filter:saturate(180%) blur(12px);
+  -webkit-backdrop-filter:saturate(180%) blur(12px);
+  border-bottom:1px solid var(--border);
+}
+header .wrap{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  height:60px;
+  gap:16px;
+}
+.logo{
+  font-size:.8125rem;
+  font-weight:700;
+  letter-spacing:.06em;
+  color:var(--text);
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.logo .dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--cyan);
+  box-shadow:0 0 10px var(--cyan);
+  animation:pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse{
+  0%,100%{opacity:1;box-shadow:0 0 10px var(--cyan)}
+  50%{opacity:.55;box-shadow:0 0 4px var(--cyan)}
+}
+.logo span{color:var(--muted)}
+
+.hdr-controls{display:flex;align-items:center;gap:10px}
+
+.lang-switch{
+  display:flex;
+  border:1px solid var(--border-hi);
+  border-radius:4px;
+  overflow:hidden;
+  font-size:.6875rem;
+  letter-spacing:.08em;
+}
+.lang-switch button{
+  padding:5px 10px;
+  color:var(--muted);
+  transition:all .15s;
+}
+.lang-switch button.active{
+  background:var(--cyan);
+  color:#07080d;
+  font-weight:700;
+}
+.lang-switch button:not(.active):hover{color:var(--text)}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero{padding:80px 0 56px}
+.hero-panel{
+  position:relative;
+  padding:40px 36px;
+  background:linear-gradient(135deg, rgba(0,240,255,.04), rgba(255,42,109,.04));
+  border:1px solid var(--border-hi);
+  clip-path:polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 100%, 0 calc(100% - 24px));
+}
+.hero-panel::before{
+  content:"";
+  position:absolute;
+  top:0;left:0;
+  width:120px;height:3px;
+  background:var(--cyan);
+  box-shadow:0 0 12px var(--cyan);
+}
+.hero-panel::after{
+  content:"";
+  position:absolute;
+  bottom:0;right:0;
+  width:120px;height:3px;
+  background:var(--magenta);
+  box-shadow:0 0 12px var(--magenta);
+}
+
+.hero-tag{
+  font-size:.6875rem;
+  letter-spacing:.14em;
+  color:var(--cyan);
+  margin-bottom:14px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.hero-tag::before{content:"//";color:var(--muted)}
+
+.hero h1{
+  font-size:clamp(2rem,5.5vw,3.25rem);
+  letter-spacing:-.02em;
+  margin-bottom:14px;
+}
+.hero h1 .glitch{
+  color:var(--cyan);
+  text-shadow:0 0 24px rgba(0,240,255,.45);
+}
+.hero-sub{
+  color:var(--muted);
+  font-size:.9375rem;
+  max-width:640px;
+  line-height:1.7;
+}
+
+/* telemetry ticker */
+.ticker{
+  margin-top:28px;
+  padding:10px 14px;
+  background:var(--bg-2);
+  border:1px solid var(--border);
+  border-radius:4px;
+  font-size:.6875rem;
+  letter-spacing:.04em;
+  color:var(--green);
+  display:flex;
+  align-items:center;
+  gap:10px;
+  overflow:hidden;
+  white-space:nowrap;
+}
+.ticker-label{color:var(--muted);flex-shrink:0}
+.ticker-track{
+  flex:1;
+  overflow:hidden;
+  position:relative;
+  mask-image:linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  -webkit-mask-image:linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.ticker-move{
+  display:inline-block;
+  white-space:nowrap;
+  animation:scroll 24s linear infinite;
+  padding-left:100%;
+}
+@keyframes scroll{
+  from{transform:translateX(0)}
+  to{transform:translateX(-100%)}
+}
+
+.hero-actions{
+  margin-top:28px;
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:10px 18px;
+  font-family:var(--mono);
+  font-size:.75rem;
+  font-weight:700;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  border:1px solid var(--border-hi);
+  background:transparent;
+  color:var(--text);
+  transition:all .15s;
+  clip-path:polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+}
+.btn:hover{
+  border-color:var(--cyan);
+  color:var(--cyan);
+  box-shadow:0 0 16px rgba(0,240,255,.25);
+}
+.btn.primary{
+  background:var(--cyan);
+  color:#07080d;
+  border-color:var(--cyan);
+}
+.btn.primary:hover{
+  background:var(--yellow);
+  border-color:var(--yellow);
+  color:#07080d;
+  box-shadow:0 0 20px rgba(252,238,10,.35);
+}
+.btn.copied{
+  background:var(--green);
+  border-color:var(--green);
+  color:#07080d;
+}
+
+/* ============================================================
+   WARNING BANNER
+   ============================================================ */
+.warning{
+  margin:24px 0 0;
+  padding:14px 18px;
+  background:rgba(252,238,10,.06);
+  border:1px solid var(--yellow);
+  border-left-width:4px;
+  border-radius:4px;
+  display:flex;
+  align-items:flex-start;
+  gap:14px;
+  font-size:.8125rem;
+  color:var(--text);
+  line-height:1.55;
+}
+.warning-icon{
+  color:var(--yellow);
+  font-size:1.125rem;
+  line-height:1;
+  flex-shrink:0;
+  animation:pulse 1.8s ease-in-out infinite;
+}
+.warning strong{color:var(--yellow);font-weight:700}
+.warning .warn-link{color:var(--yellow);text-decoration:underline}
+
+/* ============================================================
+   SECTIONS
+   ============================================================ */
+section{padding:56px 0}
+.section-head{margin-bottom:32px}
+.section-head .idx{
+  font-size:.6875rem;
+  color:var(--magenta);
+  letter-spacing:.14em;
+  margin-bottom:6px;
+}
+.section-head h2{
+  font-size:1.375rem;
+  letter-spacing:.02em;
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.section-head h2::after{
+  content:"";
+  flex:1;
+  height:1px;
+  background:linear-gradient(90deg, var(--border-hi), transparent);
+}
+.section-sub{
+  margin-top:8px;
+  color:var(--muted);
+  font-size:.8125rem;
+  max-width:680px;
+}
+
+/* ============================================================
+   FILTER TABS
+   ============================================================ */
+.filters{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-bottom:28px;
+}
+.filter{
+  padding:7px 14px;
+  font-size:.6875rem;
+  letter-spacing:.1em;
+  font-weight:700;
+  color:var(--muted);
+  border:1px solid var(--border);
+  background:var(--surface);
+  transition:all .15s;
+  clip-path:polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+}
+.filter:hover{color:var(--text);border-color:var(--border-hi)}
+.filter.active{
+  color:#07080d;
+  background:var(--cyan);
+  border-color:var(--cyan);
+  box-shadow:0 0 14px rgba(0,240,255,.3);
+}
+
+/* ============================================================
+   MEDIA SLOT (16:9 HUD)
+   ============================================================ */
+.media-slot{
+  position:relative;
+  width:100%;
+  aspect-ratio:16 / 9;
+  background:var(--bg-2);
+  border:1px solid var(--border);
+  border-radius:4px;
+  overflow:hidden;
+  cursor:pointer;
+  transition:border-color .2s;
+}
+.media-slot:hover{border-color:var(--cyan)}
+.media-slot::before,
+.media-slot::after{
+  content:"";
+  position:absolute;
+  width:14px;height:14px;
+  border:2px solid var(--cyan);
+  z-index:2;
+  pointer-events:none;
+  opacity:.85;
+}
+.media-slot::before{
+  top:8px;left:8px;
+  border-right:none;border-bottom:none;
+}
+.media-slot::after{
+  bottom:8px;right:8px;
+  border-left:none;border-top:none;
+}
+.media-slot img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  transition:transform .3s, filter .3s;
+}
+.media-slot:hover img{
+  transform:scale(1.03);
+  filter:brightness(1.08);
+}
+.media-slot .scan{
+  position:absolute;
+  left:0;right:0;
+  height:40%;
+  top:-40%;
+  background:linear-gradient(180deg, transparent, rgba(0,240,255,.12), transparent);
+  transition:top .5s ease;
+  pointer-events:none;
+  z-index:3;
+}
+.media-slot:hover .scan{top:100%}
+.media-slot .hud-label{
+  position:absolute;
+  top:10px;right:10px;
+  font-size:.5625rem;
+  letter-spacing:.1em;
+  color:var(--cyan);
+  background:rgba(7,8,13,.75);
+  padding:2px 6px;
+  border:1px solid var(--border-hi);
+  border-radius:2px;
+  z-index:3;
+  pointer-events:none;
+}
+.media-slot.fallback{
+  cursor:default;
+  background:
+    repeating-linear-gradient(45deg, rgba(0,240,255,.04) 0 2px, transparent 2px 8px),
+    var(--bg-2);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+}
+.media-slot.fallback::before,
+.media-slot.fallback::after{border-color:var(--yellow)}
+.media-slot.fallback:hover{border-color:var(--yellow)}
+.media-slot.fallback .scan{display:none}
+.media-slot.fallback .fallback-inner{
+  padding:12px 18px;
+  font-size:.625rem;
+  letter-spacing:.06em;
+  color:var(--yellow);
+  line-height:1.6;
+  max-width:90%;
+  word-break:break-all;
+}
+.media-slot.fallback .fallback-inner .fb-title{
+  color:var(--muted);
+  display:block;
+  margin-bottom:4px;
+}
+.media-slot.fallback .fallback-inner .fb-path{
+  color:var(--yellow);
+  display:block;
+  font-weight:700;
+}
+
+/* ============================================================
+   PROJECT CARDS
+   ============================================================ */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(340px, 1fr));
+  gap:18px;
+}
+.card{
+  position:relative;
+  padding:20px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:6px;
+  transition:all .2s;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  overflow:hidden;
+}
+.card::before{
+  content:"";
+  position:absolute;
+  top:0;left:0;
+  width:100%;height:2px;
+  background:linear-gradient(90deg, var(--cyan), transparent);
+  opacity:0;
+  transition:opacity .2s;
+}
+.card:hover{
+  border-color:var(--border-hi);
+  background:var(--surface-2);
+  transform:translateY(-2px);
+}
+.card:hover::before{opacity:1}
+.card[data-hidden="true"]{display:none}
+
+.card-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.card h3{
+  font-size:1rem;
+  color:var(--text);
+  letter-spacing:.01em;
+}
+.card:hover h3{color:var(--cyan)}
+
+.badge{
+  font-size:.625rem;
+  font-weight:700;
+  letter-spacing:.1em;
+  padding:3px 8px;
+  border-radius:3px;
+  text-transform:uppercase;
+  white-space:nowrap;
+  flex-shrink:0;
+}
+.badge.active{color:var(--green);border:1px solid var(--green);background:rgba(46,255,138,.08)}
+.badge.beta{color:var(--yellow);border:1px solid var(--yellow);background:rgba(252,238,10,.08)}
+.badge.research{color:var(--magenta);border:1px solid var(--magenta);background:rgba(255,42,109,.08)}
+.badge.offline{color:var(--muted);border:1px solid var(--border-hi);background:var(--bg-2)}
+
+.card-tag{
+  font-size:.75rem;
+  color:var(--cyan);
+  letter-spacing:.02em;
+}
+.card-desc{
+  color:var(--muted);
+  font-size:.8125rem;
+  line-height:1.65;
+}
+.card-list{
+  list-style:none;
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  font-size:.75rem;
+  color:var(--muted);
+  margin-top:4px;
+}
+.card-list li{
+  position:relative;
+  padding-left:16px;
+  line-height:1.55;
+}
+.card-list li::before{
+  content:"▸";
+  position:absolute;
+  left:0;
+  color:var(--magenta);
+}
+.card-tags{
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+  margin-top:auto;
+  padding-top:8px;
+}
+.card-tags span{
+  font-size:.625rem;
+  padding:3px 7px;
+  background:var(--bg-2);
+  border:1px solid var(--border);
+  border-radius:3px;
+  color:var(--muted);
+  letter-spacing:.04em;
+}
+.card-links{
+  display:flex;
+  gap:14px;
+  flex-wrap:wrap;
+  margin-top:4px;
+  padding-top:10px;
+  border-top:1px solid var(--border);
+  font-size:.6875rem;
+  letter-spacing:.06em;
+}
+
+/* ============================================================
+   TECH_SPECS ACCORDION
+   ============================================================ */
+.specs-toggle{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-size:.6875rem;
+  letter-spacing:.08em;
+  font-weight:700;
+  color:var(--cyan);
+  padding:8px 0 2px;
+  margin-top:2px;
+  border-top:1px solid var(--border);
+  width:100%;
+  transition:color .15s;
+}
+.specs-toggle:hover{color:var(--yellow)}
+.specs-toggle .ico{font-size:.875rem;line-height:1;transition:transform .2s}
+.specs-toggle[aria-expanded="true"] .ico{transform:rotate(45deg)}
+.specs-drawer{
+  display:none;
+  padding:10px 0 4px;
+  font-size:.75rem;
+  color:var(--muted);
+  line-height:1.65;
+  border-top:1px dashed var(--border);
+  margin-top:6px;
+}
+.specs-drawer.open{display:block}
+.specs-drawer .spec-row{
+  display:grid;
+  grid-template-columns:110px 1fr;
+  gap:10px;
+  padding:5px 0;
+  border-bottom:1px solid var(--border);
+}
+.specs-drawer .spec-row:last-child{border-bottom:none}
+.specs-drawer .spec-k{
+  color:var(--magenta);
+  font-size:.6875rem;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+}
+.specs-drawer .spec-v{color:var(--text)}
+
+/* ============================================================
+   ROADMAP
+   ============================================================ */
+.roadmap{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
+  gap:14px;
+  margin-top:8px;
+}
+.tier{
+  padding:18px;
+  background:var(--bg-2);
+  border:1px solid var(--border);
+  border-radius:4px;
+  position:relative;
+}
+.tier-key{
+  font-size:.75rem;
+  font-weight:700;
+  letter-spacing:.08em;
+  color:var(--magenta);
+  margin-bottom:6px;
+}
+.tier-val{
+  font-size:.75rem;
+  color:var(--muted);
+  line-height:1.6;
+}
+
+/* ============================================================
+   PRINCIPLES / TARGET SPECS
+   ============================================================ */
+.principles{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
+  gap:14px;
+  margin-top:8px;
+}
+.principle{
+  padding:18px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-left:3px solid var(--cyan);
+  border-radius:4px;
+}
+.principle h4{
+  font-size:.75rem;
+  letter-spacing:.08em;
+  color:var(--cyan);
+  margin-bottom:6px;
+  text-transform:uppercase;
+}
+.principle p{
+  font-size:.75rem;
+  color:var(--muted);
+  line-height:1.6;
+}
+.target-specs{
+  margin-top:24px;
+  padding:20px 22px;
+  background:var(--bg-2);
+  border:1px solid var(--border);
+  border-radius:6px;
+}
+.target-specs h3{
+  font-size:.8125rem;
+  letter-spacing:.08em;
+  color:var(--yellow);
+  margin-bottom:12px;
+  text-transform:uppercase;
+}
+.target-specs .spec-row{
+  display:grid;
+  grid-template-columns:160px 1fr;
+  gap:12px;
+  padding:8px 0;
+  border-bottom:1px solid var(--border);
+  font-size:.75rem;
+}
+.target-specs .spec-row:last-child{border-bottom:none}
+.target-specs .spec-k{
+  color:var(--magenta);
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  font-size:.6875rem;
+}
+.target-specs .spec-v{color:var(--text)}
+
+/* ============================================================
+   CONTACT
+   ============================================================ */
+.contact-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
+  gap:16px;
+  margin-top:8px;
+}
+.contact-box{
+  padding:22px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:6px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.contact-box .label{
+  font-size:.6875rem;
+  letter-spacing:.12em;
+  color:var(--muted);
+  text-transform:uppercase;
+}
+.contact-box .val{
+  font-size:.875rem;
+  color:var(--text);
+  word-break:break-all;
+}
+.contact-box .hint{
+  font-size:.6875rem;
+  color:var(--muted);
+  line-height:1.55;
+}
+
+/* ============================================================
+   LIGHTBOX
+   ============================================================ */
+.lightbox{
+  position:fixed;
+  inset:0;
+  z-index:10000;
+  background:rgba(4,5,10,.94);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:40px 24px;
+  cursor:zoom-out;
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+}
+.lightbox.open{display:flex;animation:fade .2s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.lightbox-inner{
+  position:relative;
+  max-width:1100px;
+  width:100%;
+  max-height:100%;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  cursor:default;
+}
+.lightbox-frame{
+  position:relative;
+  border:1px solid var(--cyan);
+  box-shadow:0 0 40px rgba(0,240,255,.25);
+  background:var(--bg-2);
+  padding:4px;
+}
+.lightbox-frame::before,
+.lightbox-frame::after{
+  content:"";
+  position:absolute;
+  width:20px;height:20px;
+  border:2px solid var(--cyan);
+}
+.lightbox-frame::before{top:-6px;left:-6px;border-right:none;border-bottom:none}
+.lightbox-frame::after{bottom:-6px;right:-6px;border-left:none;border-top:none}
+.lightbox-frame img{
+  width:100%;
+  height:auto;
+  max-height:75vh;
+  object-fit:contain;
+  display:block;
+}
+.lightbox-caption{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  font-size:.75rem;
+  color:var(--text);
+  flex-wrap:wrap;
+}
+.lightbox-caption .cap{
+  color:var(--text);
+  letter-spacing:.04em;
+}
+.lightbox-caption .cap-path{
+  color:var(--muted);
+  font-size:.6875rem;
+  letter-spacing:.06em;
+}
+.lightbox-close{
+  position:absolute;
+  top:-14px;
+  right:-14px;
+  width:32px;height:32px;
+  background:var(--bg);
+  border:1px solid var(--cyan);
+  color:var(--cyan);
+  font-size:.875rem;
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  transition:all .15s;
+  z-index:2;
+}
+.lightbox-close:hover{
+  background:var(--magenta);
+  border-color:var(--magenta);
+  color:#07080d;
+}
+
+/* ============================================================
+   ADMIN CMS DRAWER (hidden by default)
+   ============================================================ */
+#admin-drawer{
+  position:fixed;
+  top:0;
+  right:0;
+  bottom:0;
+  width:min(560px, 100vw);
+  z-index:11000;
+  background:var(--bg-2);
+  border-left:1px solid var(--cyan);
+  box-shadow:-20px 0 60px rgba(0,0,0,.6), 0 0 30px rgba(0,240,255,.15);
+  transform:translateX(100%);
+  transition:transform .28s ease;
+  display:flex;
+  flex-direction:column;
+  font-size:.75rem;
+  color:var(--text);
+}
+#admin-drawer.open{transform:translateX(0)}
+
+.adm-header{
+  padding:14px 18px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  background:var(--bg);
+}
+.adm-title{
+  font-size:.75rem;
+  letter-spacing:.1em;
+  color:var(--cyan);
+  font-weight:700;
+}
+.adm-title::before{content:"// ";color:var(--muted)}
+.adm-close{
+  color:var(--muted);
+  font-size:1rem;
+  padding:4px 8px;
+  border:1px solid var(--border);
+  border-radius:3px;
+}
+.adm-close:hover{color:var(--magenta);border-color:var(--magenta)}
+
+.adm-body{
+  flex:1;
+  overflow-y:auto;
+  padding:18px;
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+}
+.adm-section{
+  padding:14px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:6px;
+}
+.adm-section h4{
+  font-size:.6875rem;
+  letter-spacing:.1em;
+  color:var(--yellow);
+  margin-bottom:10px;
+  text-transform:uppercase;
+}
+.adm-field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.adm-field label{
+  font-size:.625rem;
+  letter-spacing:.08em;
+  color:var(--muted);
+  text-transform:uppercase;
+}
+.adm-field input,
+.adm-field textarea,
+.adm-field select{
+  font-family:var(--mono);
+  font-size:.75rem;
+  color:var(--text);
+  background:var(--bg);
+  border:1px solid var(--border-hi);
+  border-radius:3px;
+  padding:6px 8px;
+  width:100%;
+  outline:none;
+  transition:border-color .15s;
+}
+.adm-field input:focus,
+.adm-field textarea:focus,
+.adm-field select:focus{border-color:var(--cyan)}
+.adm-field textarea{min-height:54px;resize:vertical}
+
+.adm-project{
+  padding:12px;
+  background:var(--bg-2);
+  border:1px solid var(--border);
+  border-radius:4px;
+  margin-bottom:10px;
+}
+.adm-project-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:8px;
+}
+.adm-project-id{
+  font-size:.625rem;
+  letter-spacing:.08em;
+  color:var(--magenta);
+  font-weight:700;
+}
+.adm-mini-btn{
+  font-size:.625rem;
+  letter-spacing:.06em;
+  padding:3px 7px;
+  border:1px solid var(--border-hi);
+  border-radius:3px;
+  color:var(--muted);
+  transition:all .15s;
+}
+.adm-mini-btn:hover{color:var(--cyan);border-color:var(--cyan)}
+.adm-mini-btn.danger:hover{color:var(--red);border-color:var(--red)}
+
+.adm-drop{
+  margin-top:6px;
+  padding:12px;
+  border:1px dashed var(--border-hi);
+  border-radius:4px;
+  text-align:center;
+  font-size:.625rem;
+  color:var(--muted);
+  letter-spacing:.06em;
+  cursor:pointer;
+  transition:all .15s;
+}
+.adm-drop:hover,
+.adm-drop.dragover{
+  border-color:var(--cyan);
+  color:var(--cyan);
+  background:rgba(0,240,255,.04);
+}
+.adm-drop img{
+  max-height:80px;
+  margin:6px auto 0;
+  border:1px solid var(--border);
+  border-radius:3px;
+}
+
+.adm-footer{
+  padding:14px 18px;
+  border-top:1px solid var(--border);
+  background:var(--bg);
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.adm-deploy{
+  width:100%;
+  padding:12px;
+  background:var(--green);
+  color:#07080d;
+  font-weight:700;
+  letter-spacing:.1em;
+  font-size:.75rem;
+  border:none;
+  cursor:pointer;
+  clip-path:polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+  transition:all .15s;
+}
+.adm-deploy:hover{background:var(--yellow);box-shadow:0 0 20px rgba(252,238,10,.35)}
+.adm-deploy:disabled{opacity:.5;cursor:not-allowed}
+
+.adm-terminal{
+  max-height:120px;
+  overflow-y:auto;
+  padding:8px 10px;
+  background:#000;
+  border:1px solid var(--border);
+  border-radius:3px;
+  font-size:.625rem;
+  line-height:1.6;
+  color:var(--green);
+  white-space:pre-wrap;
+  word-break:break-all;
+}
+.adm-terminal .err{color:var(--red)}
+.adm-terminal .warn{color:var(--yellow)}
+.adm-terminal .info{color:var(--cyan)}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+footer{
+  padding:40px 0;
+  border-top:1px solid var(--border);
+  margin-top:40px;
+  text-align:center;
+  color:var(--muted);
+  font-size:.6875rem;
+  letter-spacing:.08em;
+}
+footer .wrap{display:flex;flex-direction:column;gap:6px;align-items:center}
+footer a{color:var(--cyan)}
+
+/* ============================================================
+   MOBILE
+   ============================================================ */
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  .hero{padding:48px 0 40px}
+  .hero-panel{padding:28px 20px}
+  .hero h1{font-size:1.75rem}
+  .grid{grid-template-columns:1fr}
+  header .wrap{height:56px}
+  .logo{font-size:.6875rem}
+  .ticker{font-size:.625rem}
+  .warning{font-size:.75rem;padding:12px 14px}
+  section{padding:40px 0}
+  .specs-drawer .spec-row{grid-template-columns:1fr;gap:2px}
+  .target-specs .spec-row{grid-template-columns:1fr;gap:2px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
 </head>
 <body>
 
+<!-- rain canvas + scanlines -->
+<canvas id="rain-canvas" aria-hidden="true"></canvas>
+<div id="scanlines" aria-hidden="true"></div>
+
+<!-- ============================================================
+     HEADER
+     ============================================================ -->
 <header>
   <div class="wrap">
-    <a href="/" class="logo">Portfolio <span>Ju3060TI</span></a>
-    <nav class="tabs">
-      <button class="tab active" data-tab="home">Home</button>
-      <button class="tab" data-tab="projects">Projects</button>
-      <button class="tab" data-tab="downloads">Downloads</button>
-      <button class="tab" data-tab="contact">Contact</button>
-    </nav>
+    <div class="logo">
+      <span class="dot"></span>
+      <span>JU3060TI<span>//PORTFOLIO</span></span>
+    </div>
+    <div class="hdr-controls">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button data-lang-btn="en" class="active">EN</button>
+        <button data-lang-btn="de">DE</button>
+      </div>
+    </div>
   </div>
 </header>
 
 <main>
 
-<!-- HOME -->
-<section class="panel active" data-panel="home">
+<!-- ============================================================
+     HERO
+     ============================================================ -->
+<section class="hero">
   <div class="wrap">
-    <div class="home">
-      <h1>Ju3060TI</h1>
-      <p class="lead">Developer building performant software from the ground up — systems programming, real-time graphics, local AI inference.</p>
-      <div class="home-actions">
-        <button class="btn primary" data-goto="projects">View projects</button>
-        <button class="btn" data-goto="downloads">Downloads</button>
+    <div class="hero-panel">
+      <div class="hero-tag" data-en="SYSTEMS PROGRAMMING · REAL-TIME GRAPHICS · LOCAL AI INFERENCE" data-de="SYSTEMPROGRAMMIERUNG · ECHTZEIT-GRAFIK · LOKALE KI-INFERENZ">SYSTEMS PROGRAMMING · REAL-TIME GRAPHICS · LOCAL AI INFERENCE</div>
+      <h1>
+        <span data-en="Building software from the" data-de="Software von Grund auf">Building software from the</span>
+        <span class="glitch" data-en="ground up." data-de="neu gebaut.">ground up.</span>
+      </h1>
+      <p class="hero-sub" data-en="No framework overhead. No cloud dependencies. Rust 2024, CUDA, C# 14, Vulkan 1.3 — built local-first, deterministic, and fast." data-de="Kein Framework-Overhead. Keine Cloud-Abhängigkeiten. Rust 2024, CUDA, C# 14, Vulkan 1.3 — lokal, deterministisch, schnell.">No framework overhead. No cloud dependencies. Rust 2024, CUDA, C# 14, Vulkan 1.3 — built local-first, deterministic, and fast.</p>
+
+      <div class="ticker" aria-label="Telemetry">
+        <span class="ticker-label" data-en="TELEMETRY" data-de="TELEMETRIE">TELEMETRY</span>
+        <div class="ticker-track">
+          <span class="ticker-move">N2_MOE_STUDIO · RUST_2024 · CUDA · AVX2 · JAVA_25_FFM · MAJUTIKI · C#_14 · .NET_10_LTS · VULKAN_1.3 · SDL3 · GLSL · SLANG · SOLISLITE · 3K+_DOWNLOADS · NERON_N1 · NO_STD · CAUSAL_POINTER_GRAPH · LOCAL_ONLY · DETERMINISTIC · ZERO_GC ·</span>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <a href="https://github.com/Ju3060TI" target="_blank" rel="noopener" class="btn primary" data-en="GITHUB" data-de="GITHUB">GITHUB</a>
+        <button class="btn" id="copy-email" data-en="COPY EMAIL" data-de="E-MAIL KOPIEREN">COPY EMAIL</button>
+      </div>
+
+      <div class="warning" role="alert">
+        <span class="warning-icon">⚠</span>
+        <div>
+          <strong data-en="ONLINE STATUS:" data-de="ONLINE-STATUS:">ONLINE STATUS:</strong>
+          <span data-en="All external websites (including Mörser-Karl GX and Flarechat) are currently OFFLINE pending host migration. Only project documentation and the " data-de="Alle externen Websites (inkl. Mörser-Karl GX und Flarechat) sind derzeit OFFLINE — Host-Migration ausstehend. Nur Projektdokumentation und die ">All external websites (including Mörser-Karl GX and Flarechat) are currently OFFLINE pending host migration. Only project documentation and the </span>
+          <a href="https://ju3060ti.github.io/Solis-Shader-Licence/" target="_blank" rel="noopener" class="warn-link">Solis-Shader-Licence</a>
+          <span data-en=" are hosted online via GitHub Pages." data-de=" werden online via GitHub Pages gehostet."> are hosted online via GitHub Pages.</span>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- PROJECTS -->
-<section class="panel" data-panel="projects">
-  <div class="wrap">
-    <div id="projects-list">
-
-      <div class="section-head">
-        <h2>Projects</h2>
-        <p class="section-sub">Core systems work and shipped software.</p>
-      </div>
-
-      <div class="list">
-
-        <button class="item" data-project="neron">
-          <div class="item-head">
-            <h3>NERON AI</h3>
-            <span class="status planning">In Planning</span>
-          </div>
-          <p class="item-sub">Custom Inference Engine &amp; SMoE Architecture</p>
-          <ul class="tags"><li>Rust</li><li>CUDA</li><li>SMoE</li><li>IPC</li></ul>
-        </button>
-
-        <button class="item" data-project="blocks">
-          <div class="item-head">
-            <h3>MaJuTiKi: Blocks</h3>
-            <span class="status wip">Under Construction</span>
-          </div>
-          <p class="item-sub">3D Voxel &amp; Automation Engine</p>
-          <ul class="tags"><li>C#</li><li>GLSL</li><li>Vulkan</li></ul>
-        </button>
-
-        <button class="item" data-project="solis">
-          <div class="item-head">
-            <h3>Solis Shader Family</h3>
-            <span class="status wip">Mixed</span>
-          </div>
-          <p class="item-sub">Modular Real-Time Shaders</p>
-          <ul class="tags"><li>GLSL</li><li>Vulkan</li></ul>
-        </button>
-
-        <button class="item" data-project="moerser">
-          <div class="item-head">
-            <h3>Mörser-Karl GX</h3>
-            <span class="status live">Live</span>
-          </div>
-          <p class="item-sub">Isolated Browser-in-Browser Web Environment</p>
-          <ul class="tags"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
-        </button>
-
-        <button class="item" data-project="flarechat">
-          <div class="item-head">
-            <h3>Flarechat</h3>
-            <span class="status live">Live</span>
-          </div>
-          <p class="item-sub">Stealth Chat Platform</p>
-          <ul class="tags"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
-        </button>
-
-      </div>
-
-      <div class="section-head" style="margin-top:96px">
-        <h2>From GitHub</h2>
-        <p class="section-sub">Live repositories pulled directly from the GitHub API.</p>
-      </div>
-      <div id="github-repos" class="repo-grid"></div>
-
-    </div>
-
-    <!-- DETAIL: NERON -->
-    <div class="detail" data-detail="neron" hidden>
-      <button class="back" data-back>← Back</button>
-      <div class="detail-head">
-        <div class="detail-head-row">
-          <h2>NERON AI</h2>
-          <span class="status planning">In Planning</span>
-        </div>
-        <p class="detail-tag">Custom Inference Engine &amp; Sparse Mixture-of-Experts Architecture</p>
-      </div>
-      <div class="detail-body">
-        <p>A ground-up inference engine built in Rust around a proprietary Sparse Mixture-of-Experts (SMoE) architecture. Designed for local execution on consumer hardware — no cloud, no external APIs.</p>
-        <h3>Architecture</h3>
-        <ul>
-          <li>Custom SMoE routing with dynamic token-level gating</li>
-          <li>Activates exactly 55B parameters per inference step — no wasted compute</li>
-          <li>Zero-copy shared memory IPC protocol targeting sub-5ms latency between agents</li>
-          <li>Purpose-built for multi-agent workloads (pathfinding, tactical decision systems)</li>
-        </ul>
-        <h3>Implementation</h3>
-        <ul>
-          <li>Native Rust core with custom CUDA kernels via Rust FFI</li>
-          <li>Direct control over memory layout and scheduling — no framework overhead</li>
-          <li>Designed from the ground up for deterministic latency under load</li>
-        </ul>
-        <h3>Stack</h3>
-        <ul class="tags"><li>Rust</li><li>CUDA</li><li>SMoE Architecture</li><li>Systems Programming</li><li>IPC</li></ul>
-      </div>
-    </div>
-
-    <!-- DETAIL: BLOCKS -->
-    <div class="detail" data-detail="blocks" hidden>
-      <button class="back" data-back>← Back</button>
-      <div class="detail-head">
-        <div class="detail-head-row">
-          <h2>MaJuTiKi: Blocks</h2>
-          <span class="status wip">Under Construction</span>
-        </div>
-        <p class="detail-tag">3D Voxel &amp; Automation Engine</p>
-      </div>
-      <div class="detail-body">
-        <p>A high-performance custom voxel engine written in C# and Vulkan. Built for infinite worlds that combine sandbox building, factory automation and survival-scale simulation in a single runtime.</p>
-        <h3>Architecture</h3>
-        <ul>
-          <li>Infinite terrain generated in RAM-lean form via closed-form fractal functions</li>
-          <li>Hybrid delta-storage system — only modified blocks are persisted, everything else stays procedural</li>
-          <li>Heap-allocation-free render loop for stable frame times at scale</li>
-          <li>Targets millions of simultaneously moving parts without frame drops</li>
-        </ul>
-        <h3>Implementation</h3>
-        <ul>
-          <li>Custom Vulkan renderer with chunked GLSL shaders</li>
-          <li>Deterministic world state: identical coordinates always produce identical terrain</li>
-          <li>Engineering scope spans Minecraft-style voxels, Satisfactory-tier automation, 7DTD-scale persistence</li>
-        </ul>
-        <h3>Stack</h3>
-        <ul class="tags"><li>C#</li><li>GLSL</li><li>Vulkan</li><li>Procedural Generation</li></ul>
-      </div>
-    </div>
-
-    <!-- DETAIL: SOLIS -->
-    <div class="detail" data-detail="solis" hidden>
-      <button class="back" data-back>← Back</button>
-      <div class="detail-head">
-        <div class="detail-head-row">
-          <h2>Solis Shader Family</h2>
-          <span class="status wip">Mixed</span>
-        </div>
-        <p class="detail-tag">Modular Real-Time Shaders</p>
-      </div>
-      <div class="detail-body">
-        <p>A modular shader collection built on a shared, optimized lighting core. Each variant reuses the same base — only the surface model and feature set scale up.</p>
-        <h3>Variants</h3>
-        <div class="variant">
-          <div class="variant-head">
-            <h4>SolisLite</h4>
-            <span class="status beta">Beta</span>
-          </div>
-          <p>Lightweight build tuned for low-end hardware. Publicly available on CurseForge and Modrinth.</p>
-          <div class="links" style="margin-top:12px">
-            <a href="https://www.curseforge.com/minecraft/shaders/solislite" target="_blank" rel="noopener">CurseForge</a>
-            <a href="https://modrinth.com/shader/solislite" target="_blank" rel="noopener">Modrinth</a>
-          </div>
-        </div>
-        <div class="variant">
-          <div class="variant-head">
-            <h4>Solis</h4>
-            <span class="status wip">In Development</span>
-          </div>
-          <p>Full variant with volumetric effects and an extended material system.</p>
-        </div>
-        <div class="variant">
-          <div class="variant-head">
-            <h4>SolisRay</h4>
-            <span class="status wip">In Development</span>
-          </div>
-          <p>Hardware-accelerated real-time path tracing built on the same core.</p>
-        </div>
-        <h3>Implementation</h3>
-        <ul>
-          <li>Custom Vulkan pipeline with a unified lighting model across all variants</li>
-          <li>Modular stages — swap surface model without touching the core</li>
-          <li>Designed for graceful degradation: same look, different hardware budgets</li>
-        </ul>
-        <h3>Stack</h3>
-        <ul class="tags"><li>GLSL</li><li>Vulkan</li><li>Graphics Programming</li></ul>
-      </div>
-    </div>
-
-    <!-- DETAIL: MÖRSER-KARL GX -->
-    <div class="detail" data-detail="moerser" hidden>
-      <button class="back" data-back>← Back</button>
-      <div class="detail-head">
-        <div class="detail-head-row">
-          <h2>Mörser-Karl GX</h2>
-          <span class="status live">Live</span>
-        </div>
-        <p class="detail-tag">Isolated Browser-in-Browser Web Environment</p>
-      </div>
-      <div class="detail-body">
-        <p>A browser-inside-the-browser experience, built entirely as a web application. Simulates its own isolated shell on top of the existing browser, giving private web apps a closed environment that never touches the open internet.</p>
-        <h3>Architecture</h3>
-        <ul>
-          <li>Custom chrome, navigation and app shell built from scratch on top of the browser runtime</li>
-          <li>Fake error screen serves as an Access Shield Gateway — a deliberate misdirection layer that hides authenticated apps behind a plausible dead end</li>
-          <li>Sandboxed app surface: only whitelisted internal apps are reachable</li>
-          <li>No outbound traffic to the regular web — access to external sites is disabled by design</li>
-        </ul>
-        <h3>Implementation</h3>
-        <ul>
-          <li>Vanilla HTML, CSS and JavaScript — no framework dependencies</li>
-          <li>Acts as the sole runtime host for Flarechat and other internal apps</li>
-          <li>Session isolation: no shared storage, cookies or caches with the host browser</li>
-        </ul>
-        <h3>Stack</h3>
-        <ul class="tags"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>App Sandboxing</li></ul>
-      </div>
-    </div>
-
-    <!-- DETAIL: FLARECHAT -->
-    <div class="detail" data-detail="flarechat" hidden>
-      <button class="back" data-back>← Back</button>
-      <div class="detail-head">
-        <div class="detail-head-row">
-          <h2>Flarechat</h2>
-          <span class="status live">Live</span>
-        </div>
-        <p class="detail-tag">Stealth Chat Platform</p>
-      </div>
-      <div class="detail-body">
-        <p>A real-time messenger that runs natively inside the Mörser-Karl GX browser-in-browser environment. Built purely on web primitives — no backend framework, no external services.</p>
-        <h3>Architecture</h3>
-        <ul>
-          <li>Real-time messaging over WebSockets for low-latency group and peer-ID chats</li>
-          <li>Friend system based on short 6-digit identifiers</li>
-          <li>Group chats with role handling</li>
-          <li>Stealth Mode — instantly hides the interface behind an inconspicuous decoy view</li>
-        </ul>
-        <h3>Implementation</h3>
-        <ul>
-          <li>Pure JavaScript client — no framework, no build step</li>
-          <li>Runs entirely inside the Mörser-Karl GX sandbox</li>
-          <li>Zero-config deployment: no external URLs, no CDN calls, no third-party dependencies</li>
-        </ul>
-        <h3>Stack</h3>
-        <ul class="tags"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>WebSockets</li></ul>
-      </div>
-    </div>
-
-  </div>
-</section>
-
-<!-- DOWNLOADS -->
-<section class="panel" data-panel="downloads">
+<!-- ============================================================
+     PROJECTS (rendered dynamically from portfolio-data.json)
+     ============================================================ -->
+<section id="systems">
   <div class="wrap">
     <div class="section-head">
-      <h2>Downloads</h2>
-      <p class="section-sub">Builds and releases — browse the folder structure directly.</p>
+      <div class="idx">[01]</div>
+      <h2 data-en="ACTIVE SYSTEMS" data-de="AKTIVE SYSTEME">ACTIVE SYSTEMS</h2>
+      <p class="section-sub" data-en="Core systems work. Filter by domain below." data-de="Kernsysteme. Nach Domäne filtern.">Core systems work. Filter by domain below.</p>
     </div>
 
-    <div class="drive-preview">
+    <div class="filters" role="tablist" aria-label="Project filter">
+      <button class="filter active" data-filter="all">ALL_SYSTEMS</button>
+      <button class="filter" data-filter="neron">NERON_LABS</button>
+      <button class="filter" data-filter="majutiki">MAJUTIKI_ENGINE</button>
+      <button class="filter" data-filter="solis">SOLISLITE_SHADERS</button>
+    </div>
 
-      <div class="drive-bar">
-        <div class="drive-dots">
-          <span></span><span></span><span></span>
-        </div>
-        <div class="drive-url">
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="11" width="18" height="11" rx="2"/>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-          </svg>
-          drive.google.com / Portfolio Ju3060TI
-        </div>
-        <a href="https://drive.google.com/drive/folders/17yMk3H0MnS5oIw4Ntv57aWh6cFB37Wpw?usp=sharing"
-           target="_blank" rel="noopener" class="drive-open-btn">
-          Open in Drive
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-            <path d="M15 3h6v6"/>
-            <path d="M10 14L21 3"/>
-          </svg>
-        </a>
+    <div class="grid" id="project-grid"></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     ROADMAP
+     ============================================================ -->
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <div class="idx">[02]</div>
+      <h2 data-en="NERON ARCHITECTURE ROADMAP" data-de="NERON-ARCHITEKTUR-ROADMAP">NERON ARCHITECTURE ROADMAP</h2>
+      <p class="section-sub" data-en="Three tiers, one direction: local, deterministic, autonomous." data-de="Drei Stufen, eine Richtung: lokal, deterministisch, autonom.">Three tiers, one direction: local, deterministic, autonomous.</p>
+    </div>
+    <div class="roadmap">
+      <div class="tier">
+        <div class="tier-key">N2 · MoE STUDIO</div>
+        <div class="tier-val" data-en="Coding factory / infrastructure — local MoE inference runtime, 3-tier .xmap streaming, deterministic context compression, MCP tool loops." data-de="Coding-Fabrik / Infrastruktur — lokale MoE-Inferenz-Runtime, 3-stufiges .xmap-Streaming, deterministische Kontextkompression, MCP-Tool-Loops.">Coding factory / infrastructure — local MoE inference runtime, 3-tier .xmap streaming, deterministic context compression, MCP tool loops.</div>
       </div>
-
-      <div class="drive-body">
-        <div class="drive-crumb" id="drive-crumb"></div>
-        <div class="drive-content" id="drive-content"></div>
+      <div class="tier">
+        <div class="tier-key">N1 · ANI</div>
+        <div class="tier-val" data-en="Experimental no_std Rust — memory-mapped causal pointer graph learning via utility weights, Hebbian co-activation, and sleep replay. Zero matrix multiplications." data-de="Experimentelles no_std Rust — Memory-Mapped Causal Pointer Graph Lernen über Utility-Gewichte, Hebbian Co-Activation und Sleep Replay. Null Matrixmultiplikationen.">Experimental no_std Rust — memory-mapped causal pointer graph learning via utility weights, Hebbian co-activation, and sleep replay. Zero matrix multiplications.</div>
       </div>
-
+      <div class="tier">
+        <div class="tier-key">N0 · ASI</div>
+        <div class="tier-val" data-en="Long-horizon research vision for axiom-constrained autonomous systems." data-de="Langfristige Forschungsvision für axiom-beschränkte autonome Systeme.">Long-horizon research vision for axiom-constrained autonomous systems.</div>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- CONTACT -->
-<section class="panel" data-panel="contact">
+<!-- ============================================================
+     SYSTEM PRINCIPLES
+     ============================================================ -->
+<section>
   <div class="wrap">
     <div class="section-head">
-      <h2>Contact</h2>
-      <p class="section-sub">For project inquiries, internships or collaboration.</p>
+      <div class="idx">[03]</div>
+      <h2 data-en="SYSTEM PRINCIPLES &amp; HARDWARE TARGET" data-de="SYSTEMPRINZIPIEN &amp; HARDWARE-ZIEL">SYSTEM PRINCIPLES &amp; HARDWARE TARGET</h2>
+      <p class="section-sub" data-en="Non-negotiable constraints baked into every project." data-de="Nicht verhandelbare Constraints, in jedem Projekt verankert.">Non-negotiable constraints baked into every project.</p>
     </div>
-    <div class="construction">
-      <div class="construction-icon">⚙</div>
-      <h3>Currently under construction</h3>
-      <p>Contact options are being set up. In the meantime you can reach out via GitHub.</p>
-      <div class="links">
-        <a href="https://github.com/Ju3060TI" target="_blank" rel="noopener">GitHub</a>
+    <div class="principles">
+      <div class="principle">
+        <h4>Zero-GC</h4>
+        <p data-en="NativeMemory, Span&lt;T&gt;, explicit layouts. No GC pauses in hot paths." data-de="NativeMemory, Span&lt;T&gt;, explizite Layouts. Keine GC-Pausen in Hot Paths.">NativeMemory, Span&lt;T&gt;, explicit layouts. No GC pauses in hot paths.</p>
+      </div>
+      <div class="principle">
+        <h4>Zero-Cloud</h4>
+        <p data-en="Everything runs locally. No cloud calls, no CDN, no telemetry." data-de="Alles läuft lokal. Keine Cloud-Calls, kein CDN, keine Telemetrie.">Everything runs locally. No cloud calls, no CDN, no telemetry.</p>
+      </div>
+      <div class="principle">
+        <h4>Deterministic Execution</h4>
+        <p data-en="Identical inputs produce identical outputs. Reproducible under load." data-de="Identische Eingaben erzeugen identische Ergebnisse. Reproduzierbar unter Last.">Identical inputs produce identical outputs. Reproducible under load.</p>
+      </div>
+      <div class="principle">
+        <h4>Local-First</h4>
+        <p data-en="Local hardware is the default target. Network is opt-in, never required." data-de="Lokale Hardware ist das Standardziel. Netzwerk ist opt-in, nie erforderlich.">Local hardware is the default target. Network is opt-in, never required.</p>
+      </div>
+    </div>
+    <div class="target-specs">
+      <h3 data-en="HARDWARE TARGETS" data-de="HARDWARE-ZIELE">HARDWARE TARGETS</h3>
+      <div class="spec-row"><div class="spec-k">N2 MoE Studio</div><div class="spec-v" data-en="VRAM 8.5 GB cap · RAM 16 GB cap · NVMe 64 KB .xmap blocks" data-de="VRAM 8,5 GB Cap · RAM 16 GB Cap · NVMe 64 KB .xmap-Blöcke">VRAM 8.5 GB cap · RAM 16 GB cap · NVMe 64 KB .xmap blocks</div></div>
+      <div class="spec-row"><div class="spec-k">NERON 1</div><div class="spec-v" data-en="no_std Rust · 32-byte cache-aligned nodes · Ring-3 isolation" data-de="no_std Rust · 32-Byte cache-aligned Knoten · Ring-3-Isolation">no_std Rust · 32-byte cache-aligned nodes · Ring-3 isolation</div></div>
+      <div class="spec-row"><div class="spec-k">MaJuTiKi</div><div class="spec-v" data-en="Vulkan 1.3 · SDL3 · 0.5 m voxels · 32³ chunks · 20 Hz deterministic sim" data-de="Vulkan 1.3 · SDL3 · 0,5 m Voxel · 32³ Chunks · 20 Hz deterministische Simulation">Vulkan 1.3 · SDL3 · 0.5 m voxels · 32³ chunks · 20 Hz deterministic sim</div></div>
+      <div class="spec-row"><div class="spec-k">SolisLite</div><div class="spec-v" data-en="iGPU / Laptop to Desktop · zero wasted VRAM" data-de="iGPU / Laptop bis Desktop · null verschwendeter VRAM">iGPU / Laptop to Desktop · zero wasted VRAM</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     CONTACT
+     ============================================================ -->
+<section id="contact">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="idx">[04]</div>
+      <h2 data-en="CONTACT" data-de="KONTAKT">CONTACT</h2>
+      <p class="section-sub" data-en="GitHub for code, issues and discussion. Email for everything else." data-de="GitHub für Code, Issues und Diskussion. E-Mail für alles andere.">GitHub for code, issues and discussion. Email for everything else.</p>
+    </div>
+    <div class="contact-grid">
+      <div class="contact-box">
+        <div class="label">GITHUB</div>
+        <div class="val"><a href="https://github.com/Ju3060TI" target="_blank" rel="noopener">github.com/Ju3060TI</a></div>
+        <div class="hint" data-en="Core repositories, Solis-Shader-Licence, documentation." data-de="Kern-Repositories, Solis-Shader-Licence, Dokumentation.">Core repositories, Solis-Shader-Licence, documentation.</div>
+      </div>
+      <div class="contact-box">
+        <div class="label">EMAIL</div>
+        <div class="val"><a href="mailto:ju3060ti@gmail.com">ju3060ti@gmail.com</a></div>
+        <div class="hint" data-en="For project inquiries and collaboration." data-de="Für Projektanfragen und Kollaboration.">For project inquiries and collaboration.</div>
+      </div>
+      <div class="contact-box">
+        <div class="label">MODRINTH</div>
+        <div class="val"><a href="https://modrinth.com/shader/solislite" target="_blank" rel="noopener">modrinth.com/shader/solislite</a></div>
+        <div class="hint" data-en="SolisLite shader distribution." data-de="SolisLite-Shader-Distribution.">SolisLite shader distribution.</div>
       </div>
     </div>
   </div>
@@ -342,12 +1300,1153 @@
 
 </main>
 
+<!-- ============================================================
+     LIGHTBOX
+     ============================================================ -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image lightbox">
+  <div class="lightbox-inner" id="lightbox-inner">
+    <button class="lightbox-close" id="lightbox-close" aria-label="Close">×</button>
+    <div class="lightbox-frame">
+      <img id="lightbox-img" src="" alt="">
+    </div>
+    <div class="lightbox-caption">
+      <span class="cap" id="lightbox-cap"></span>
+      <span class="cap-path" id="lightbox-path"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     ADMIN CMS DRAWER (hidden by default)
+     ============================================================ -->
+<aside id="admin-drawer" aria-hidden="true" aria-label="Admin CMS">
+  <div class="adm-header">
+    <div class="adm-title">ADMIN_TERMINAL // LIVE_CMS</div>
+    <button class="adm-close" id="adm-close" aria-label="Close">✕</button>
+  </div>
+
+  <div class="adm-body" id="adm-body">
+
+    <!-- GitHub API config -->
+    <div class="adm-section">
+      <h4>GITHUB API CONFIG</h4>
+      <div class="adm-field">
+        <label for="adm-owner">Owner</label>
+        <input id="adm-owner" type="text" value="Ju3060TI" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="adm-field">
+        <label for="adm-repo">Repo</label>
+        <input id="adm-repo" type="text" value="Ju3060TI.github.io" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="adm-field">
+        <label for="adm-branch">Branch</label>
+        <input id="adm-branch" type="text" value="main" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="adm-field">
+        <label for="adm-token">Fine-Grained PAT (stored only in localStorage)</label>
+        <input id="adm-token" type="password" autocomplete="off" spellcheck="false">
+      </div>
+    </div>
+
+    <!-- Projects editor (rendered dynamically) -->
+    <div class="adm-section">
+      <h4>PROJECTS</h4>
+      <div id="adm-projects"></div>
+      <button class="adm-mini-btn" id="adm-add-project">+ ADD PROJECT</button>
+    </div>
+
+  </div>
+
+  <div class="adm-footer">
+    <div class="adm-terminal" id="adm-terminal" aria-live="polite">[READY]</div>
+    <button class="adm-deploy" id="adm-deploy">[UPDATE &amp; DEPLOY]</button>
+  </div>
+</aside>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
 <footer>
   <div class="wrap">
-    <p>© 2026 Ju3060TI</p>
+    <div>© 2026 JU3060TI // BUILT LOCAL-FIRST</div>
+    <div>
+      <a href="https://github.com/Ju3060TI" target="_blank" rel="noopener">GITHUB</a> ·
+      <a href="https://ju3060ti.github.io/Solis-Shader-Licence/" target="_blank" rel="noopener">SOLIS-SHADER-LICENCE</a>
+    </div>
   </div>
 </footer>
 
-<script src="script.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     DEFAULT PORTFOLIO DATA (fallback if portfolio-data.json missing)
+     ============================================================ */
+  var DEFAULT_PORTFOLIO_DATA = {
+    "version": 1,
+    "projects": [
+      {
+        "id": "neron-n2",
+        "category": "neron",
+        "badge": "active",
+        "title": { "en": "N2 MoE Studio", "de": "N2 MoE Studio" },
+        "tag": {
+          "en": "Local MoE Inference Runtime & Coding Factory",
+          "de": "Lokale MoE-Inferenz-Runtime & Coding-Fabrik"
+        },
+        "desc": {
+          "en": "A local mixture-of-experts inference runtime and autonomous coding factory. Specialized agents write, test and ship software entirely on local hardware.",
+          "de": "Eine lokale Mixture-of-Experts-Inferenz-Runtime und autonome Coding-Fabrik. Spezialisierte Agenten schreiben, testen und liefern Software vollständig lokal."
+        },
+        "bullets": [
+          { "en": "3-tier VRAM / RAM / NVMe .xmap streaming", "de": "3-stufiges VRAM / RAM / NVMe .xmap-Streaming" },
+          { "en": "Deterministic context compression", "de": "Deterministische Kontextkompression" },
+          { "en": "MCP autonomous tool loops", "de": "MCP-autonome Tool-Loops" }
+        ],
+        "tags": ["Rust 2024", "CUDA", "AVX2", "Java 25 FFM", "JavaFX 25"],
+        "specs": [
+          { "k": "Runtime", "en": "Rust 2024 core + Java 25 (FFM / JavaFX 25)", "de": "Rust 2024 Kern + Java 25 (FFM / JavaFX 25)" },
+          { "k": "Paging", "en": "3-Tier MoE Paging — VRAM 8.5 GB Cap / RAM 16 GB Cap / NVMe 64 KB .xmap blocks", "de": "3-Tier MoE Paging — VRAM 8,5 GB Cap / RAM 16 GB Cap / NVMe 64 KB .xmap-Blöcke" },
+          { "k": "Engram", "en": "Zero-RAM SSD Engram lookup", "de": "Zero-RAM SSD-Engram-Lookup" },
+          { "k": "Vault", "en": "3-Stage Memory Vault — SimHash64 → TF-IDF → LexRank", "de": "3-Stage Memory Vault — SimHash64 → TF-IDF → LexRank" },
+          { "k": "Tools", "en": "MCP autonomous tool loop", "de": "MCP-autonomer Tool-Loop" },
+          { "k": "IO", "en": "Zero-VRAM Windows OCR · <15 ms voice barge-in", "de": "Zero-VRAM Windows OCR · <15 ms Voice Barge-in" }
+        ],
+        "media": [
+          { "src": "assets/n2-studio.png", "en": "N2 MoE Studio — 3-tier .xmap paging", "de": "N2 MoE Studio — 3-stufiges .xmap-Paging" }
+        ],
+        "links": []
+      },
+      {
+        "id": "neron-n1",
+        "category": "neron",
+        "badge": "research",
+        "title": { "en": "NERON 1 (N1)", "de": "NERON 1 (N1)" },
+        "tag": {
+          "en": "Experimental no_std Causal Pointer Graph",
+          "de": "Experimenteller no_std Causal Pointer Graph"
+        },
+        "desc": {
+          "en": "Memory-mapped causal pointer graph learning via utility weights, Hebbian co-activation and sleep replay. Zero matrix multiplications.",
+          "de": "Memory-mapped Causal Pointer Graph Lernen über Utility-Gewichte, Hebbian Co-Activation und Sleep Replay. Null Matrixmultiplikationen."
+        },
+        "bullets": [
+          { "en": "no_std Rust core", "de": "no_std Rust-Kern" },
+          { "en": "Utility-weight graph routing", "de": "Utility-Weight Graph-Routing" },
+          { "en": "Hebbian co-activation + sleep replay", "de": "Hebbian Co-Activation + Sleep Replay" }
+        ],
+        "tags": ["no_std", "Rust", "Memory-Mapped"],
+        "specs": [
+          { "k": "Core", "en": "no_std Rust · 32-byte cache-aligned causal pointer graph", "de": "no_std Rust · 32-Byte cache-aligned Causal Pointer Graph" },
+          { "k": "Math", "en": "Zero matrix multiplications", "de": "Null Matrixmultiplikationen" },
+          { "k": "Learning", "en": "Utility weights · Hebbian co-activation", "de": "Utility-Gewichte · Hebbian Co-Activation" },
+          { "k": "Axioms", "en": "6 hard-coded axioms", "de": "6 fest codierte Axiome" },
+          { "k": "Sleep", "en": "4-phase Deep Sleep consolidation", "de": "4-Phasen Deep-Sleep-Konsolidierung" },
+          { "k": "Isolation", "en": "Ring-3 air-gap isolation", "de": "Ring-3 Air-Gap-Isolation" }
+        ],
+        "media": [
+          { "src": "assets/n1-graph.png", "en": "NERON 1 — causal pointer graph", "de": "NERON 1 — Causal Pointer Graph" }
+        ],
+        "links": []
+      },
+      {
+        "id": "neron-n0",
+        "category": "neron",
+        "badge": "offline",
+        "title": { "en": "NERON 0 (N0 / ASI)", "de": "NERON 0 (N0 / ASI)" },
+        "tag": {
+          "en": "Long-Horizon Research Vision",
+          "de": "Langfristige Forschungsvision"
+        },
+        "desc": {
+          "en": "Axiom-constrained autonomous systems — a long-horizon research direction exploring scaled, autonomous architectures under formal constraints.",
+          "de": "Axiom-beschränkte autonome Systeme — eine langfristige Forschungsrichtung zur Skalierung autonomer Architekturen unter formalen Constraints."
+        },
+        "bullets": [],
+        "tags": ["Research", "ASI"],
+        "specs": [
+          { "k": "Scope", "en": "Long-horizon research vision", "de": "Langfristige Forschungsvision" },
+          { "k": "Constraints", "en": "Axiom-constrained autonomous systems", "de": "Axiom-beschränkte autonome Systeme" },
+          { "k": "Goal", "en": "Scaled autonomy under formal constraints", "de": "Skalierte Autonomie unter formalen Constraints" }
+        ],
+        "media": [
+          { "src": "assets/n0-vision.png", "en": "NERON 0 — long-horizon research vision", "de": "NERON 0 — langfristige Forschungsvision" }
+        ],
+        "links": []
+      },
+      {
+        "id": "majutiki",
+        "category": "majutiki",
+        "badge": "active",
+        "title": { "en": "MaJuTiKi", "de": "MaJuTiKi" },
+        "tag": {
+          "en": "Custom Zero-GC Engine",
+          "de": "Eigene Zero-GC-Engine"
+        },
+        "desc": {
+          "en": "Sandbox game running on a fully custom zero-GC engine. Infinite worlds, deterministic generation, stable frame times at scale.",
+          "de": "Sandbox-Spiel auf einer vollständig eigenen Zero-GC-Engine. Unendliche Welten, deterministische Generierung, stabile Frame-Zeiten."
+        },
+        "bullets": [
+          { "en": "22 domain APIs with constructor injection", "de": "22 Domain-APIs mit Constructor Injection" },
+          { "en": "Data-driven cube-sphere worlds", "de": "Datengetriebene Cube-Sphere-Welten" },
+          { "en": "Analytical stream-power erosion", "de": "Analytische Stream-Power-Erosion" },
+          { "en": "Smooth-snapped voxel terrain", "de": "Smooth-Snapped Voxel-Terrain" }
+        ],
+        "tags": ["C# 14", ".NET 10 LTS", "Vulkan 1.3", "SDL3", "GLSL"],
+        "specs": [
+          { "k": "Runtime", "en": "C# 14 / .NET 10 LTS · Zero-GC (NativeMemory, Span<T>)", "de": "C# 14 / .NET 10 LTS · Zero-GC (NativeMemory, Span<T>)" },
+          { "k": "Graphics", "en": "Vulkan 1.3 + SDL3", "de": "Vulkan 1.3 + SDL3" },
+          { "k": "APIs", "en": "22 domain APIs (constructor injection)", "de": "22 Domain-APIs (Constructor Injection)" },
+          { "k": "Voxels", "en": "0.5 m voxels · 32³ chunks", "de": "0,5 m Voxel · 32³ Chunks" },
+          { "k": "Meshing", "en": "MJT-Smooth dual-pass meshing", "de": "MJT-Smooth Dual-Pass-Meshing" },
+          { "k": "Worlds", "en": "Cube-Sphere planets · 64-bit / 128-bit coords", "de": "Cube-Sphere-Planeten · 64-Bit / 128-Bit Koordinaten" },
+          { "k": "Erosion", "en": "O(1) analytical stream-power erosion", "de": "O(1) analytische Stream-Power-Erosion" },
+          { "k": "Sim", "en": "20 Hz deterministic simulation", "de": "20 Hz deterministische Simulation" },
+          { "k": "Data", "en": "Data-driven JSON hot-reload · fallback ID 0", "de": "Datengetriebener JSON Hot-Reload · Fallback-ID 0" }
+        ],
+        "media": [
+          { "src": "assets/majutiki-world.png", "en": "MaJuTiKi — cube-sphere world", "de": "MaJuTiKi — Cube-Sphere-Welt" },
+          { "src": "assets/majutiki-voxels.png", "en": "MaJuTiKi — 0.5 m voxels / 32³ chunks", "de": "MaJuTiKi — 0,5 m Voxel / 32³ Chunks" }
+        ],
+        "links": []
+      },
+      {
+        "id": "solislite",
+        "category": "solis",
+        "badge": "beta",
+        "title": { "en": "SolisLite Shader Family", "de": "SolisLite Shader Family" },
+        "tag": {
+          "en": "Modular Real-Time Shaders",
+          "de": "Modulare Echtzeit-Shader"
+        },
+        "desc": {
+          "en": "Modular real-time shaders built around one shared lightweight lighting core with zero wasted VRAM. 3,000+ downloads across Modrinth and CurseForge.",
+          "de": "Modulare Echtzeit-Shader auf einem gemeinsamen leichten Lighting-Core ohne verschwendeten VRAM. 3.000+ Downloads auf Modrinth und CurseForge."
+        },
+        "bullets": [
+          { "en": "Shared lightweight lighting core", "de": "Gemeinsamer leichter Lighting-Core" },
+          { "en": "Scalable hardware tiers", "de": "Skalierbare Hardware-Tiers" },
+          { "en": "Native MaJuTiKi integration", "de": "Native MaJuTiKi-Integration" }
+        ],
+        "tags": ["GLSL", "Slang", "Vulkan"],
+        "specs": [
+          { "k": "Suite", "en": "Modular GLSL / Slang / Vulkan shader suite", "de": "Modulare GLSL / Slang / Vulkan-Shader-Suite" },
+          { "k": "Core", "en": "Shared lightweight lighting core", "de": "Gemeinsamer leichter Lighting-Core" },
+          { "k": "VRAM", "en": "Zero wasted VRAM", "de": "Null verschwendeter VRAM" },
+          { "k": "Reach", "en": "3,000+ downloads (Modrinth & CurseForge)", "de": "3.000+ Downloads (Modrinth & CurseForge)" },
+          { "k": "Tiers", "en": "Hardware-tier scaling — iGPU / Laptop to Desktop", "de": "Hardware-Tier-Skalierung — iGPU / Laptop bis Desktop" },
+          { "k": "Engine", "en": "Native MaJuTiKi engine integration", "de": "Native MaJuTiKi-Engine-Integration" }
+        ],
+        "media": [
+          { "src": "assets/solislite-preview.png", "en": "SolisLite — shared lighting core", "de": "SolisLite — gemeinsamer Lighting-Core" }
+        ],
+        "links": [
+          { "label": "MODRINTH →", "url": "https://modrinth.com/shader/solislite" },
+          { "label": "CURSEFORGE →", "url": "https://www.curseforge.com/minecraft/shaders/solislite" },
+          { "label": "LICENCE →", "labelDe": "LIZENZ →", "url": "https://ju3060ti.github.io/Solis-Shader-Licence/" }
+        ]
+      }
+    ]
+  };
+
+  /* ============================================================
+     STATE
+     ============================================================ */
+  var STATE = {
+    data: null,
+    lang: document.documentElement.getAttribute('data-lang') || 'en',
+    pendingUploads: [],        // [{projectId, filename, base64, mime}]
+    lightboxMedia: null
+  };
+
+  /* ============================================================
+     UTIL
+     ============================================================ */
+  function $(sel, ctx) { return (ctx || document).querySelector(sel); }
+  function $$(sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
+  function escapeHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+  function sanitizeFilename(name) {
+    return String(name || 'image.png')
+      .toLowerCase()
+      .replace(/[^a-z0-9._-]+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '');
+  }
+  function getLang() {
+    return document.documentElement.getAttribute('data-lang') || 'en';
+  }
+  function t(obj) {
+    if (obj == null) return '';
+    if (typeof obj === 'string') return obj;
+    return obj[getLang()] || obj.en || '';
+  }
+
+  /* ============================================================
+     RAIN CANVAS (cyberpunk rain)
+     ============================================================ */
+  (function rain() {
+    var canvas = document.getElementById('rain-canvas');
+    if (!canvas) return;
+    var ctx = canvas.getContext('2d');
+    var drops = [];
+    var W = 0, H = 0;
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+      var count = Math.floor((W * H) / 18000);
+      drops = [];
+      for (var i = 0; i < count; i++) {
+        drops.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          len: 10 + Math.random() * 20,
+          speed: 4 + Math.random() * 8,
+          opacity: 0.15 + Math.random() * 0.35
+        });
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < drops.length; i++) {
+        var d = drops[i];
+        ctx.strokeStyle = 'rgba(0, 240, 255, ' + d.opacity + ')';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(d.x, d.y);
+        ctx.lineTo(d.x - 1.5, d.y + d.len);
+        ctx.stroke();
+        d.y += d.speed;
+        d.x -= 0.4;
+        if (d.y > H + 20) {
+          d.y = -20;
+          d.x = Math.random() * W;
+        }
+        if (d.x < -20) d.x = W + 10;
+      }
+      if (!reduceMotion) requestAnimationFrame(draw);
+    }
+
+    resize();
+    window.addEventListener('resize', resize);
+    if (!reduceMotion) requestAnimationFrame(draw);
+    else draw();
+  })();
+
+  /* ============================================================
+     DATA ENGINE
+     ============================================================ */
+  function fetchData() {
+    var url = './portfolio-data.json?t=' + Date.now();
+    return fetch(url, { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .catch(function (err) {
+        console.warn('[portfolio-data] fallback:', err.message);
+        return null;
+      });
+  }
+
+  function normalizeData(raw) {
+    if (!raw || !Array.isArray(raw.projects)) return JSON.parse(JSON.stringify(DEFAULT_PORTFOLIO_DATA));
+    return raw;
+  }
+
+  /* ============================================================
+     RENDER PROJECTS
+     ============================================================ */
+  function renderProjects() {
+    var grid = document.getElementById('project-grid');
+    if (!grid || !STATE.data) return;
+    grid.innerHTML = '';
+
+    STATE.data.projects.forEach(function (p) {
+      var card = document.createElement('article');
+      card.className = 'card';
+      card.dataset.cat = p.category || 'all';
+      card.dataset.project = p.id;
+
+      /* media slot */
+      var mediaSlot = document.createElement('div');
+      mediaSlot.className = 'media-slot';
+      mediaSlot.dataset.mediaSlot = p.id;
+
+      var label = document.createElement('span');
+      label.className = 'hud-label';
+      label.textContent = (p.id || '').toUpperCase().replace('-', ' ') + ' // LIVE';
+
+      var scan = document.createElement('div');
+      scan.className = 'scan';
+
+      var firstMedia = (p.media && p.media[0]) || null;
+      if (firstMedia && firstMedia.src) {
+        var img = document.createElement('img');
+        img.alt = t(firstMedia);
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.addEventListener('error', function () {
+          renderFallbackSlot(mediaSlot, p.id, firstMedia.src);
+        });
+        img.addEventListener('load', function () {
+          mediaSlot.style.cursor = 'pointer';
+          mediaSlot.addEventListener('click', function () {
+            openLightbox(firstMedia);
+          });
+        });
+        mediaSlot.appendChild(img);
+      } else {
+        renderFallbackSlot(mediaSlot, p.id, 'assets/' + p.id + '.png');
+      }
+      mediaSlot.appendChild(scan);
+      mediaSlot.appendChild(label);
+      card.appendChild(mediaSlot);
+
+      /* head */
+      var head = document.createElement('div');
+      head.className = 'card-head';
+      var h3 = document.createElement('h3');
+      h3.textContent = t(p.title);
+      var badge = document.createElement('span');
+      badge.className = 'badge ' + (p.badge || 'offline');
+      badge.textContent = (p.badge || 'info').toUpperCase();
+      head.appendChild(h3);
+      head.appendChild(badge);
+      card.appendChild(head);
+
+      /* tag */
+      var tag = document.createElement('div');
+      tag.className = 'card-tag';
+      tag.textContent = t(p.tag);
+      card.appendChild(tag);
+
+      /* desc */
+      var desc = document.createElement('p');
+      desc.className = 'card-desc';
+      desc.textContent = t(p.desc);
+      card.appendChild(desc);
+
+      /* bullets */
+      if (p.bullets && p.bullets.length) {
+        var ul = document.createElement('ul');
+        ul.className = 'card-list';
+        p.bullets.forEach(function (b) {
+          var li = document.createElement('li');
+          li.textContent = t(b);
+          ul.appendChild(li);
+        });
+        card.appendChild(ul);
+      }
+
+      /* tags */
+      if (p.tags && p.tags.length) {
+        var tagsWrap = document.createElement('div');
+        tagsWrap.className = 'card-tags';
+        p.tags.forEach(function (tg) {
+          var s = document.createElement('span');
+          s.textContent = tg;
+          tagsWrap.appendChild(s);
+        });
+        card.appendChild(tagsWrap);
+      }
+
+      /* external links */
+      if (p.links && p.links.length) {
+        var linksWrap = document.createElement('div');
+        linksWrap.className = 'card-links';
+        p.links.forEach(function (l) {
+          var a = document.createElement('a');
+          a.href = l.url;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.textContent = (getLang() === 'de' && l.labelDe) ? l.labelDe : (l.label || l.url);
+          linksWrap.appendChild(a);
+        });
+        card.appendChild(linksWrap);
+      }
+
+      /* specs accordion */
+      if (p.specs && p.specs.length) {
+        var toggle = document.createElement('button');
+        toggle.className = 'specs-toggle';
+        toggle.setAttribute('data-specs-toggle', '');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.innerHTML = '<span class="ico">+</span><span>' + (getLang() === 'de' ? 'TECH_SPECS' : 'TECH_SPECS') + '</span>';
+        card.appendChild(toggle);
+
+        var drawer = document.createElement('div');
+        drawer.className = 'specs-drawer';
+        drawer.setAttribute('data-specs-drawer', '');
+        p.specs.forEach(function (sp) {
+          var row = document.createElement('div');
+          row.className = 'spec-row';
+          var k = document.createElement('div');
+          k.className = 'spec-k';
+          k.textContent = sp.k || '';
+          var v = document.createElement('div');
+          v.className = 'spec-v';
+          v.textContent = t(sp);
+          row.appendChild(k);
+          row.appendChild(v);
+          drawer.appendChild(row);
+        });
+        card.appendChild(drawer);
+
+        toggle.addEventListener('click', function () {
+          var open = drawer.classList.toggle('open');
+          toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
+      grid.appendChild(card);
+    });
+
+    applyFilter(currentFilter);
+  }
+
+  function renderFallbackSlot(slot, projectId, attemptedPath) {
+    slot.classList.add('fallback');
+    slot.innerHTML = '';
+    var inner = document.createElement('div');
+    inner.className = 'fallback-inner';
+    var title = document.createElement('span');
+    title.className = 'fb-title';
+    title.textContent = '[IMAGE SLOT // DROP FILE AT]';
+    var path = document.createElement('span');
+    path.className = 'fb-path';
+    path.textContent = attemptedPath;
+    inner.appendChild(title);
+    inner.appendChild(path);
+    slot.appendChild(inner);
+  }
+
+  /* ============================================================
+     FILTER
+     ============================================================ */
+  var currentFilter = 'all';
+
+  function applyFilter(target) {
+    currentFilter = target;
+    $$('.filter').forEach(function (x) {
+      x.classList.toggle('active', x.dataset.filter === target);
+    });
+    $$('#project-grid .card').forEach(function (card) {
+      var show = target === 'all' || card.dataset.cat === target;
+      card.setAttribute('data-hidden', show ? 'false' : 'true');
+    });
+  }
+
+  $$('.filter').forEach(function (f) {
+    f.addEventListener('click', function () { applyFilter(f.dataset.filter); });
+  });
+
+  /* ============================================================
+     LANGUAGE SWITCHER
+     ============================================================ */
+  var langBtns = $$('[data-lang-btn]');
+  var translatables = $$('[data-en]');
+
+  function setLang(lang) {
+    document.documentElement.setAttribute('data-lang', lang);
+    document.documentElement.setAttribute('lang', lang);
+    langBtns.forEach(function (b) {
+      b.classList.toggle('active', b.dataset.langBtn === lang);
+    });
+    translatables.forEach(function (el) {
+      var val = el.getAttribute('data-' + lang);
+      if (val !== null) el.textContent = val;
+    });
+    try { localStorage.setItem('ju3060ti-lang', lang); } catch (e) {}
+    STATE.lang = lang;
+    /* re-render project cards for new lang */
+    renderProjects();
+    /* refresh lightbox caption */
+    if (STATE.lightboxMedia) updateLightboxCaption(STATE.lightboxMedia);
+  }
+
+  langBtns.forEach(function (b) {
+    b.addEventListener('click', function () { setLang(b.dataset.langBtn); });
+  });
+
+  try {
+    var saved = localStorage.getItem('ju3060ti-lang');
+    if (saved === 'de' || saved === 'en') setLang(saved);
+  } catch (e) {}
+
+  /* ============================================================
+     LIGHTBOX
+     ============================================================ */
+  var lightbox = document.getElementById('lightbox');
+  var lightboxImg = document.getElementById('lightbox-img');
+  var lightboxCap = document.getElementById('lightbox-cap');
+  var lightboxPath = document.getElementById('lightbox-path');
+  var lightboxClose = document.getElementById('lightbox-close');
+  var lightboxInner = document.getElementById('lightbox-inner');
+
+  function updateLightboxCaption(item) {
+    lightboxCap.textContent = t(item);
+    lightboxPath.textContent = '[ ' + item.src + ' ]';
+  }
+
+  function openLightbox(item) {
+    STATE.lightboxMedia = item;
+    lightboxImg.src = item.src;
+    lightboxImg.alt = t(item);
+    updateLightboxCaption(item);
+    lightbox.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    lightboxClose.focus();
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    lightboxImg.src = '';
+    STATE.lightboxMedia = null;
+    document.body.style.overflow = '';
+  }
+
+  lightboxClose.addEventListener('click', function (e) { e.stopPropagation(); closeLightbox(); });
+  lightbox.addEventListener('click', function (e) {
+    if (!lightboxInner.contains(e.target)) closeLightbox();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && lightbox.classList.contains('open')) closeLightbox();
+  });
+
+  /* ============================================================
+     COPY EMAIL
+     ============================================================ */
+  var copyBtn = document.getElementById('copy-email');
+  var EMAIL = 'ju3060ti@gmail.com';
+  var copyTimer = null;
+
+  function copyEmail() {
+    var done = function () {
+      var oldEn = copyBtn.dataset.en;
+      var oldDe = copyBtn.dataset.de;
+      copyBtn.classList.add('copied');
+      copyBtn.textContent = '✓ COPIED';
+      if (copyTimer) clearTimeout(copyTimer);
+      copyTimer = setTimeout(function () {
+        copyBtn.classList.remove('copied');
+        var lang = document.documentElement.getAttribute('data-lang') || 'en';
+        copyBtn.textContent = lang === 'de' ? oldDe : oldEn;
+      }, 1800);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(EMAIL).then(done, function () { fallbackCopy(done); });
+    } else {
+      fallbackCopy(done);
+    }
+  }
+  function fallbackCopy(done) {
+    var ta = document.createElement('textarea');
+    ta.value = EMAIL;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    done();
+  }
+  if (copyBtn) copyBtn.addEventListener('click', copyEmail);
+
+  /* ============================================================
+     ADMIN CMS — SECRET TRIGGER
+     ============================================================ */
+  var adminDrawer = document.getElementById('admin-drawer');
+  var adminClose = document.getElementById('adm-close');
+  var adminBody = document.getElementById('adm-body');
+  var adminTerminal = document.getElementById('adm-terminal');
+  var adminDeploy = document.getElementById('adm-deploy');
+  var adminProjects = document.getElementById('adm-projects');
+  var adminAddProject = document.getElementById('adm-add-project');
+
+  var ADMIN_KEYS = ['Control', 'Shift', 'Alt', 'Backspace', 'w', 'a', 's', 'd'];
+  var adminKeySet = new Set();
+
+  function adminOpen() {
+    if (adminDrawer.classList.contains('open')) return;
+    adminDrawer.classList.add('open');
+    adminDrawer.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    loadAdminConfig();
+    renderAdminProjects();
+    term('[ADMIN_TERMINAL // LIVE_CMS]', 'info');
+  }
+
+  function adminCloseFn() {
+    adminDrawer.classList.remove('open');
+    adminDrawer.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  adminClose.addEventListener('click', adminCloseFn);
+
+  /* hash trigger */
+  function checkHash() {
+    if (window.location.hash === '#update') adminOpen();
+  }
+  window.addEventListener('hashchange', checkHash);
+  checkHash();
+
+  /* key combo trigger: Ctrl+Shift+Alt+Backspace+W+A+S+D */
+  window.addEventListener('keydown', function (e) {
+    var k = e.key;
+    if (k.length === 1) k = k.toLowerCase();
+    if (ADMIN_KEYS.indexOf(k) !== -1) {
+      adminKeySet.add(k);
+      if (adminKeySet.size === ADMIN_KEYS.length &&
+          ADMIN_KEYS.every(function (key) { return adminKeySet.has(key); })) {
+        adminOpen();
+        adminKeySet.clear();
+      }
+    }
+  });
+  window.addEventListener('keyup', function (e) {
+    var k = e.key;
+    if (k.length === 1) k = k.toLowerCase();
+    adminKeySet.delete(k);
+  });
+  window.addEventListener('blur', function () { adminKeySet.clear(); });
+
+  /* ============================================================
+     ADMIN — CONFIG (localStorage)
+     ============================================================ */
+  var CFG = {
+    owner: 'Ju3060TI',
+    repo: 'Ju3060TI.github.io',
+    branch: 'main',
+    token: ''
+  };
+
+  function loadAdminConfig() {
+    try {
+      var raw = localStorage.getItem('ju3060ti-admin-cfg');
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        CFG.owner = parsed.owner || CFG.owner;
+        CFG.repo = parsed.repo || CFG.repo;
+        CFG.branch = parsed.branch || CFG.branch;
+        CFG.token = parsed.token || '';
+      }
+    } catch (e) {}
+    var o = document.getElementById('adm-owner');
+    var r = document.getElementById('adm-repo');
+    var b = document.getElementById('adm-branch');
+    var tk = document.getElementById('adm-token');
+    if (o) o.value = CFG.owner;
+    if (r) r.value = CFG.repo;
+    if (b) b.value = CFG.branch;
+    if (tk) tk.value = CFG.token;
+  }
+
+  function saveAdminConfig() {
+    CFG.owner = (document.getElementById('adm-owner').value || '').trim();
+    CFG.repo = (document.getElementById('adm-repo').value || '').trim();
+    CFG.branch = (document.getElementById('adm-branch').value || '').trim() || 'main';
+    CFG.token = document.getElementById('adm-token').value || '';
+    try {
+      localStorage.setItem('ju3060ti-admin-cfg', JSON.stringify(CFG));
+    } catch (e) {}
+  }
+
+  ['adm-owner', 'adm-repo', 'adm-branch', 'adm-token'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('change', saveAdminConfig);
+  });
+
+  /* ============================================================
+     ADMIN — TERMINAL
+     ============================================================ */
+  function term(msg, kind) {
+    var line = document.createElement('div');
+    if (kind) line.className = kind;
+    line.textContent = msg;
+    adminTerminal.appendChild(line);
+    adminTerminal.scrollTop = adminTerminal.scrollHeight;
+  }
+  function termClear() { adminTerminal.innerHTML = ''; }
+
+  /* ============================================================
+     ADMIN — PROJECT EDITOR RENDER
+     ============================================================ */
+  function renderAdminProjects() {
+    if (!STATE.data) return;
+    adminProjects.innerHTML = '';
+    STATE.data.projects.forEach(function (p, idx) {
+      adminProjects.appendChild(renderAdminProject(p, idx));
+    });
+  }
+
+  function renderAdminProject(p, idx) {
+    var wrap = document.createElement('div');
+    wrap.className = 'adm-project';
+    wrap.dataset.projectIdx = idx;
+
+    var head = document.createElement('div');
+    head.className = 'adm-project-head';
+    var idEl = document.createElement('div');
+    idEl.className = 'adm-project-id';
+    idEl.textContent = p.id || ('project-' + idx);
+    var delBtn = document.createElement('button');
+    delBtn.className = 'adm-mini-btn danger';
+    delBtn.textContent = 'DELETE';
+    delBtn.addEventListener('click', function () {
+      if (!confirm('Delete project "' + p.id + '"?')) return;
+      STATE.data.projects.splice(idx, 1);
+      renderAdminProjects();
+      renderProjects();
+    });
+    head.appendChild(idEl);
+    head.appendChild(delBtn);
+    wrap.appendChild(head);
+
+    /* title EN / DE */
+    wrap.appendChild(admField('Title EN', p.title && p.title.en || '', function (v) {
+      p.title = p.title || {};
+      p.title.en = v;
+      renderProjects();
+    }));
+    wrap.appendChild(admField('Title DE', p.title && p.title.de || '', function (v) {
+      p.title = p.title || {};
+      p.title.de = v;
+      renderProjects();
+    }));
+
+    /* tag EN / DE */
+    wrap.appendChild(admField('Tag EN', p.tag && p.tag.en || '', function (v) {
+      p.tag = p.tag || {};
+      p.tag.en = v;
+      renderProjects();
+    }));
+    wrap.appendChild(admField('Tag DE', p.tag && p.tag.de || '', function (v) {
+      p.tag = p.tag || {};
+      p.tag.de = v;
+      renderProjects();
+    }));
+
+    /* desc EN / DE (textarea) */
+    wrap.appendChild(admField('Description EN', p.desc && p.desc.en || '', function (v) {
+      p.desc = p.desc || {};
+      p.desc.en = v;
+      renderProjects();
+    }, true));
+    wrap.appendChild(admField('Description DE', p.desc && p.desc.de || '', function (v) {
+      p.desc = p.desc || {};
+      p.desc.de = v;
+      renderProjects();
+    }, true));
+
+    /* badge */
+    var badgeField = document.createElement('div');
+    badgeField.className = 'adm-field';
+    var bl = document.createElement('label');
+    bl.textContent = 'Badge';
+    var bs = document.createElement('select');
+    ['active', 'beta', 'research', 'offline'].forEach(function (opt) {
+      var o = document.createElement('option');
+      o.value = opt;
+      o.textContent = opt;
+      if (p.badge === opt) o.selected = true;
+      bs.appendChild(o);
+    });
+    bs.addEventListener('change', function () {
+      p.badge = bs.value;
+      renderProjects();
+    });
+    badgeField.appendChild(bl);
+    badgeField.appendChild(bs);
+    wrap.appendChild(badgeField);
+
+    /* bullets (EN/DE combined) */
+    var bulletsField = document.createElement('div');
+    bulletsField.className = 'adm-field';
+    var bbl = document.createElement('label');
+    bbl.textContent = 'Bullets (one per line, "EN || DE")';
+    var bta = document.createElement('textarea');
+    bta.rows = 3;
+    bta.value = (p.bullets || []).map(function (b) {
+      return (b.en || '') + ' || ' + (b.de || '');
+    }).join('\n');
+    bta.addEventListener('input', function () {
+      p.bullets = bta.value.split('\n').filter(function (l) { return l.trim(); }).map(function (l) {
+        var parts = l.split('||');
+        return { en: (parts[0] || '').trim(), de: (parts[1] || parts[0] || '').trim() };
+      });
+      renderProjects();
+    });
+    bulletsField.appendChild(bbl);
+    bulletsField.appendChild(bta);
+    wrap.appendChild(bulletsField);
+
+    /* media uploader */
+    var mediaField = document.createElement('div');
+    mediaField.className = 'adm-field';
+    var ml = document.createElement('label');
+    ml.textContent = 'Image (drag & drop or click)';
+    var drop = document.createElement('div');
+    drop.className = 'adm-drop';
+    drop.textContent = 'DROP / CLICK TO UPLOAD';
+    var currentMedia = (p.media && p.media[0]) || null;
+    if (currentMedia && currentMedia.src) {
+      var prev = document.createElement('img');
+      prev.src = currentMedia.src;
+      prev.alt = '';
+      prev.addEventListener('error', function () { prev.style.display = 'none'; });
+      drop.appendChild(prev);
+    }
+    var fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = 'image/png,image/jpeg,image/webp';
+    fileInput.style.display = 'none';
+    fileInput.addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (f) handleImageFile(f, p, drop, prev);
+    });
+    drop.addEventListener('click', function () { fileInput.click(); });
+    drop.addEventListener('dragover', function (e) {
+      e.preventDefault();
+      drop.classList.add('dragover');
+    });
+    drop.addEventListener('dragleave', function () { drop.classList.remove('dragover'); });
+    drop.addEventListener('drop', function (e) {
+      e.preventDefault();
+      drop.classList.remove('dragover');
+      var f = e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) handleImageFile(f, p, drop, prev);
+    });
+    mediaField.appendChild(ml);
+    mediaField.appendChild(drop);
+    mediaField.appendChild(fileInput);
+    wrap.appendChild(mediaField);
+
+    return wrap;
+  }
+
+  function handleImageFile(file, project, drop, prev) {
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
+      term('[ERR] unsupported file type: ' + file.type, 'err');
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var base64Full = reader.result;
+      var base64 = base64Full.split(',')[1];
+      var filename = sanitizeFilename(file.name);
+      /* update project media */
+      project.media = project.media || [];
+      var src = 'assets/' + filename;
+      project.media[0] = { src: src, en: project.media[0] && project.media[0].en || '', de: project.media[0] && project.media[0].de || '' };
+      /* preview */
+      if (prev) { prev.src = base64Full; prev.style.display = ''; }
+      else {
+        var im = document.createElement('img');
+        im.src = base64Full;
+        im.alt = '';
+        drop.appendChild(im);
+      }
+      /* queue upload */
+      STATE.pendingUploads = STATE.pendingUploads.filter(function (u) {
+        return !(u.filename === filename);
+      });
+      STATE.pendingUploads.push({ filename: filename, base64: base64 });
+      term('[QUEUED] assets/' + filename, 'info');
+      renderProjects();
+    };
+    reader.onerror = function () {
+      term('[ERR] FileReader failed', 'err');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function admField(label, value, onChange, isTextarea) {
+    var f = document.createElement('div');
+    f.className = 'adm-field';
+    var l = document.createElement('label');
+    l.textContent = label;
+    var el;
+    if (isTextarea) {
+      el = document.createElement('textarea');
+      el.rows = 3;
+    } else {
+      el = document.createElement('input');
+      el.type = 'text';
+    }
+    el.value = value || '';
+    el.spellcheck = false;
+    el.addEventListener('input', function () { onChange(el.value); });
+    f.appendChild(l);
+    f.appendChild(el);
+    return f;
+  }
+
+  adminAddProject.addEventListener('click', function () {
+    var id = prompt('New project id (e.g. my-project):');
+    if (!id) return;
+    var clean = sanitizeFilename(id);
+    if (STATE.data.projects.some(function (p) { return p.id === clean; })) {
+      term('[ERR] project id already exists: ' + clean, 'err');
+      return;
+    }
+    STATE.data.projects.push({
+      id: clean,
+      category: 'neron',
+      badge: 'offline',
+      title: { en: clean, de: clean },
+      tag: { en: '', de: '' },
+      desc: { en: '', de: '' },
+      bullets: [],
+      tags: [],
+      specs: [],
+      media: [],
+      links: []
+    });
+    renderAdminProjects();
+    renderProjects();
+    term('[ADDED] ' + clean, 'info');
+  });
+
+  /* ============================================================
+     GITHUB API — DEPLOY
+     ============================================================ */
+  var GITHUB_API = 'https://api.github.com';
+
+  function ghHeaders() {
+    return {
+      'Authorization': 'Bearer ' + CFG.token,
+      'Accept': 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      'Content-Type': 'application/json'
+    };
+  }
+
+  function b64encodeUtf8(str) {
+    var bytes = new TextEncoder().encode(str);
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function ghGetSha(path) {
+    var url = GITHUB_API + '/repos/' + encodeURIComponent(CFG.owner) + '/' + encodeURIComponent(CFG.repo) + '/contents/' + path + '?ref=' + encodeURIComponent(CFG.branch);
+    return fetch(url, { headers: ghHeaders() })
+      .then(function (res) {
+        if (res.status === 404) return null;
+        if (!res.ok) return res.json().then(function (j) { throw new Error('GET ' + path + ': ' + (j.message || res.status)); });
+        return res.json();
+      })
+      .then(function (j) { return j && j.sha ? j.sha : null; });
+  }
+
+  function ghPutFile(path, base64, message) {
+    return ghGetSha(path).then(function (sha) {
+      var body = {
+        message: message || ('update ' + path),
+        content: base64,
+        branch: CFG.branch
+      };
+      if (sha) body.sha = sha;
+      var url = GITHUB_API + '/repos/' + encodeURIComponent(CFG.owner) + '/' + encodeURIComponent(CFG.repo) + '/contents/' + path;
+      return fetch(url, {
+        method: 'PUT',
+        headers: ghHeaders(),
+        body: JSON.stringify(body)
+      }).then(function (res) {
+        if (!res.ok) {
+          return res.json().then(function (j) {
+            throw new Error('PUT ' + path + ': ' + (j.message || res.status));
+          });
+        }
+        return res.json();
+      });
+    });
+  }
+
+  adminDeploy.addEventListener('click', function () {
+    saveAdminConfig();
+    if (!CFG.token) {
+      term('[ERR] Fine-Grained PAT missing. Set it in GITHUB API CONFIG.', 'err');
+      return;
+    }
+    if (!CFG.owner || !CFG.repo) {
+      term('[ERR] owner/repo missing.', 'err');
+      return;
+    }
+    adminDeploy.disabled = true;
+    termClear();
+    term('[DEPLOY START]', 'info');
+
+    var uploads = STATE.pendingUploads.slice();
+    var chain = Promise.resolve();
+
+    uploads.forEach(function (u) {
+      chain = chain.then(function () {
+        term('[UPLOADING ASSETS...] assets/' + u.filename, 'info');
+        return ghPutFile('assets/' + u.filename, u.base64, 'upload ' + u.filename)
+          .then(function () {
+            term('[UPLOADING ASSETS... OK] assets/' + u.filename, '');
+          })
+          .catch(function (err) {
+            term('[ERR] ' + err.message, 'err');
+            throw err;
+          });
+      });
+    });
+
+    chain = chain.then(function () {
+      term('[COMMITTING JSON...] portfolio-data.json', 'info');
+      var jsonStr = JSON.stringify(STATE.data, null, 2);
+      var b64 = b64encodeUtf8(jsonStr);
+      return ghPutFile('portfolio-data.json', b64, 'update portfolio-data.json')
+        .then(function () {
+          term('[COMMITTING JSON... OK] portfolio-data.json', '');
+        })
+        .catch(function (err) {
+          term('[ERR] ' + err.message, 'err');
+          throw err;
+        });
+    });
+
+    chain.then(function () {
+      STATE.pendingUploads = [];
+      term('[LIVE ON GITHUB PAGES IN ~15s]', '');
+      adminDeploy.disabled = false;
+    }).catch(function (err) {
+      term('[DEPLOY FAILED] ' + (err && err.message || 'unknown'), 'err');
+      term('[HINT] Check PAT scopes: Contents: Read & Write on repo ' + CFG.owner + '/' + CFG.repo, 'warn');
+      adminDeploy.disabled = false;
+    });
+  });
+
+  /* ============================================================
+     BOOT
+     ============================================================ */
+  function boot() {
+    fetchData().then(function (raw) {
+      STATE.data = normalizeData(raw);
+      renderProjects();
+      /* if admin open, refresh editor */
+      if (adminDrawer.classList.contains('open')) renderAdminProjects();
+    });
+  }
+
+  boot();
+
+})();
+</script>
 </body>
 </html>
